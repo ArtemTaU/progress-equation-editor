@@ -151,6 +151,8 @@ activemq-data/
 
 # Environments
 .env
+.env.*
+!.env.example
 .envrc
 .venv
 env/
@@ -158,6 +160,23 @@ venv/
 ENV/
 env.bak/
 venv.bak/
+
+# Local credentials and private keys
+.ssh/
+.aws/
+.codex/
+credentials.json
+id_dsa
+id_ecdsa
+id_ecdsa_sk
+id_ed25519
+id_ed25519_sk
+id_rsa
+*.pem
+*.key
+*.p12
+*.pfx
+*.ppk
 
 # Conda environments
 conda-meta/
