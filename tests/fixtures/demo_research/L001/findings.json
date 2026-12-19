@@ -1,0 +1,21 @@
+[
+  {
+    "id": "F01",
+    "claim": "SYNTHETIC — NOT FOR PUBLICATION. In the simulated series the cost index goes from 100 in 2015 to 11 in 2025.",
+    "sources": ["S01"],
+    "data": "line.csv",
+    "limitation": "Synthetic observations have no historical interpretation."
+  },
+  {
+    "id": "F02",
+    "claim": "SYNTHETIC — NOT FOR PUBLICATION. The simulated investment index peaks at 100 in Y5.",
+    "sources": ["S01"],
+    "data": "bar.csv"
+  },
+  {
+    "id": "F03",
+    "claim": "SYNTHETIC — NOT FOR PUBLICATION. The sample contains 100 simulated index observations.",
+    "sources": ["S01"],
+    "data": "histogram.csv"
+  }
+]
