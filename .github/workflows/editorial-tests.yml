@@ -1,0 +1,29 @@
+name: Editorial tests
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  contracts-and-tests:
+    name: Contracts and tests
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: false
+      - run: uv sync --locked
+      - name: Static export prerequisites
+        shell: bash
+        run: |
+          fc-match 'DejaVu Sans'
+          if ! command -v google-chrome && ! command -v chromium; then
+            uv run --locked kaleido_get_chrome --path "$RUNNER_TEMP/tpe-browser"
+            printf 'BROWSER_PATH=%s\n' "$RUNNER_TEMP/tpe-browser/chrome-linux64/chrome" >> "$GITHUB_ENV"
+          fi
+      - run: uv run --locked pytest -q

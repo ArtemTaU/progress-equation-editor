@@ -1,0 +1,21 @@
+# The repository owner and authenticated GitHub login were both verified.
+# Required code-owner reviews are configured separately by the author.
+/AGENTS.md @ArtemTaU
+/.agents/skills/ @ArtemTaU
+/.github/ @ArtemTaU
+/.gitignore @ArtemTaU
+/.python-version @ArtemTaU
+/assets/ @ArtemTaU
+/references/approved_articles/ @ArtemTaU
+/schemas/ @ArtemTaU
+/standards/ @ArtemTaU
+/templates/ @ArtemTaU
+/pyproject.toml @ArtemTaU
+/uv.lock @ArtemTaU
+/src/progress_equation_editor/__init__.py @ArtemTaU
+/src/progress_equation_editor/cli.py @ArtemTaU
+/src/progress_equation_editor/pipeline.py @ArtemTaU
+/src/progress_equation_editor/validation/ @ArtemTaU
+/tests/test_image_limits.py @ArtemTaU
+/tests/test_protection.py @ArtemTaU
+/publications/ @ArtemTaU

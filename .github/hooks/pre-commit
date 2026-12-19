@@ -1,0 +1,5 @@
+#!/bin/sh
+set -eu
+repository=$(git rev-parse --show-toplevel)
+cd "$repository"
+exec uv run --locked python -m progress_equation_editor.validation.protection
