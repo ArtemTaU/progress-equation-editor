@@ -1,0 +1,33 @@
+version: "1.4"
+width: 1200
+height: 800
+max_width: 1800
+max_height: 1200
+png_scale: 1.5
+margin: {l: 188, r: 145, t: 205, b: 228}
+axis_title_standoff: 20
+colors:
+  background: "#101A29"
+  primary: "#38BDF8"
+  highlight: "#F59E0B"
+  text: "#F1F5F9"
+  muted: "#94A3B8"
+  grid: "#334155"
+fonts:
+  primary: Inter
+  fallback: DejaVu Sans
+  brand: 28
+  title: 52
+  subtitle: 34
+  axis: 36
+  footer: 32
+line_width: 5
+grid_width: 1
+fill_opacity: 0.09
+wordmark: THE PROGRESS EQUATION
+# Review exported figures at this phone width without zoom. Axis labels,
+# tick values and legends must be legible. Simplify dense figures instead
+# of shrinking type. Keep a clear gap between the x-axis title and the footer.
+mobile:
+  check_width: 360
+  max_ticks: 5

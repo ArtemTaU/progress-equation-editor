@@ -1,0 +1,29 @@
+version: "1.6"
+theme: chart_theme.yaml
+artboard: {width: 1920, height: 1080, min_width: 1280, min_height: 720}
+safe_margin: 0.045
+text_zone_width: 0.55
+cover_accent: "#C8855B"
+cover_trace_accent: "#2DD4BF"
+description_lines: {min: 3, max: 4}
+icon_min_height_ratio: 0.08
+wordmark: THE PROGRESS EQUATION
+descriptor: RESEARCH AND ANALYTICS
+reference: assets/references/railway_mania_cover_reference.jpg
+prompt_template: templates/cover_prompt.md
+max_image_bytes: 1000000
+jpeg_qualities: [95, 90, 85, 80, 75, 70, 65, 60]
+resize_factor: 0.9
+cover:
+  scope: "These rules apply to covers and promotional artwork."
+  layout: "Use the Railway Mania cover as the visual direction for every article type. The large foreground subject, decorative background trace and environment form one continuous scene. Place the project wordmark at top left and the current article ID and type at top right. Use copper for the article ID badge and a neutral color for the type."
+  scene: "When a separate environment is used, place it behind the decorative trace and subject and let it fade into the text column. Record its origin with the cover artwork."
+  artwork: "Show the subject of the article on the right in a restrained technical-photography style and the project palette. A programming cover can instead use a readable, programmatic diagram of the real project structure."
+  railway_mania: "Historical steam locomotive on a stone viaduct. Use Literature Review and the L001 ID."
+  approved_composition: L001
+  other_compositions_require_plan_approval: true
+  text: "Set the title first in the left column, then a short subtitle naming the angle and a description spanning at least three rendered lines."
+  header_rule: "Continue the RESEARCH AND ANALYTICS line with a thin muted horizontal rule that ends at the right edge of the text column."
+  callouts: "Place three short approved points under the description. Use a copper icon at least 8% of the artboard height above each point. Use two thin muted vertical rules between the three blocks. Reserve 36 pixels on each side of the center of each vertical rule on the 1920 × 1080 artboard. Leave clear space above and below the copper rule that separates the description from the icon row. Leave a gap below each icon and a clear margin below the entire row."
+  decorative_trace: "Use a restrained turquoise graph-like trace for visual depth and rhythm. Draw it as part of the composition behind the foreground, clear of the text. Omit real data, axes, ticks, numerical values, labels, legends and source lines from this layer."
+  history: "The composition reference contains a retired ID, a decorative curve and unverified copy."

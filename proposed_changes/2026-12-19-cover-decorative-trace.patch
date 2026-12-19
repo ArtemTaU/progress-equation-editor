@@ -1,0 +1,449 @@
+--- a/standards/visual_identity.yaml
++++ b/standards/visual_identity.yaml
+@@ -1,9 +1,10 @@
+-version: "1.5"
++version: "1.6"
+ theme: chart_theme.yaml
+ artboard: {width: 1920, height: 1080, min_width: 1280, min_height: 720}
+ safe_margin: 0.045
+ text_zone_width: 0.55
+-cover_accent: "#2DD4BF"
++cover_accent: "#C8855B"
++cover_trace_accent: "#2DD4BF"
+ description_lines: {min: 3, max: 4}
+ icon_min_height_ratio: 0.08
+ wordmark: THE PROGRESS EQUATION
+@@ -14,14 +15,15 @@
+ jpeg_qualities: [95, 90, 85, 80, 75, 70, 65, 60]
+ resize_factor: 0.9
+ cover:
+-  scope: "These rules apply to covers and promotional artwork. External chart credits and data are visual context only and do not enter the article text, research findings, or evidence map."
+-  layout: "Use the Railway Mania cover as the visual direction for every article type. The large foreground subject, background plot and environment form one continuous scene. Place the project wordmark at top left and the current article ID and type at top right."
+-  scene: "When a separate environment is used, place it behind the chart and subject and let it fade into the text column. Record its origin with the cover artwork."
++  scope: "These rules apply to covers and promotional artwork."
++  layout: "Use the Railway Mania cover as the visual direction for every article type. The large foreground subject, decorative background trace and environment form one continuous scene. Place the project wordmark at top left and the current article ID and type at top right. Use copper for the article ID badge and a neutral color for the type."
++  scene: "When a separate environment is used, place it behind the decorative trace and subject and let it fade into the text column. Record its origin with the cover artwork."
+   artwork: "Show the subject of the article on the right in a restrained technical-photography style and the project palette. A programming cover can instead use a readable, programmatic diagram of the real project structure."
+   railway_mania: "Historical steam locomotive on a stone viaduct. Use Literature Review and the L001 ID."
+   approved_composition: L001
+   other_compositions_require_plan_approval: true
+   text: "Set the title first in the left column, then a short subtitle naming the angle and a description spanning at least three rendered lines."
+-  callouts: "Place three short approved points under the description. Use a turquoise icon at least 8% of the artboard height above each point."
+-  data_overlay: "Prefer a relevant article chart. For an article with no charts, a well-known, closely related chart from credible literature or a reliable source may be used. Include the credit and source URL. Redraw it from published values or use a reproduction with permission. Distinguish external results from the project's results. Keep the chart behind the foreground subject and clear of the left text."
++  header_rule: "Continue the RESEARCH AND ANALYTICS line with a thin muted horizontal rule that ends at the right edge of the text column."
++  callouts: "Place three short approved points under the description. Use a copper icon at least 8% of the artboard height above each point. Use two thin muted vertical rules between the three blocks. Reserve 36 pixels on each side of the center of each vertical rule on the 1920 × 1080 artboard. Leave clear space above and below the copper rule that separates the description from the icon row. Leave a gap below each icon and a clear margin below the entire row."
++  decorative_trace: "Use a restrained turquoise graph-like trace for visual depth and rhythm. Draw it as part of the composition behind the foreground, clear of the text. Omit real data, axes, ticks, numerical values, labels, legends and source lines from this layer."
+   history: "The composition reference contains a retired ID, a decorative curve and unverified copy."
+--- a/standards/CHANGELOG.md
++++ b/standards/CHANGELOG.md
+@@ -28,6 +28,10 @@
+   Mania reference for one continuous scene across all article types.
+ - Visual identity v1.5 supports a separate scene behind the data layer and
+   uses a larger foreground subject that blends toward the text column.
++- Visual identity v1.6 uses the Railway Mania reference's copper for the
++  article ID badge and icon callouts. A turquoise decorative trace adds
++  depth behind the subject. Thin rules extend the header and separate
++  the callouts, with clear space around the dividers and icon row.
+
+ ## 2026-12-17
+
+--- a/templates/cover_prompt.md
++++ b/templates/cover_prompt.md
+@@ -1,63 +1,74 @@
+-# The Progress Equation cover prompt
++# Шаблон обложки The Progress Equation
+
+-Use the [Railway Mania cover](../assets/references/railway_mania_cover_reference.jpg)
+-as the visual reference for every article type. Follow the
+-[cover standard](../standards/visual_identity.yaml) for cover copy, source
+-credits, size and export. Fill in the placeholders with approved cover material.
++Основа для обложек всех типов публикаций — [Railway Mania](../assets/references/railway_mania_cover_reference.jpg). Из референса берём композицию, контраст и характер освещения. Номер, тип и текст берём из текущего плана публикации. Шаблон применяется к обложкам и промоматериалам. Для основного текста и исследовательских графиков действуют их собственные стандарты.
++
++## Композиция
++
++| Зона | Содержание и оформление |
++| --- | --- |
++| Верхний левый угол | `THE PROGRESS EQUATION`, ниже `RESEARCH AND ANALYTICS`. Тонкая приглушённая линия продолжает вторую строку до правой границы текстовой колонки. |
++| Верхний правый угол | Номер статьи на медной плашке `#C8855B`. Рядом — тип публикации нейтральным цветом. |
++| Левая колонка | Крупный заголовок, подзаголовок с ракурсом статьи, затем лид в 3–4 строки. Лид кратко объясняет предмет статьи и даёт читателю причину открыть её. |
++| Под лидом | Короткая медная черта, затем три блока с медными иконками и короткими подписями. Подписи передают ключевые тезисы, вопросы статьи или задачи, которые она решает. Две тонкие вертикальные линии визуально разделяют блоки. |
++| Правая часть | Крупный объект исследования на переднем плане. Техническая или документальная фотографика с правдоподобным светом и фактурами. Для статьи о программировании можно использовать читаемую схему реальных папок или компонентов. |
++| Позади объекта | Ненавязчивая бирюзовая кривая `#2DD4BF` добавляет глубину единой сцене. Это декоративный штрих без данных, осей, делений, значений, легенды, подписей и источника. |
++
++Базовый фон — глубокий тёмно-синий `#101A29`. Медный акцент связывает номер, иконки и короткую черту. Бирюзовый используется в фоновой линии и отдельных деталях света. Тонкие структурные линии приглушены. Левая колонка остаётся тёмной и контрастной.
++
++## Свободные поля и экспорт
++
++На рабочем холсте 1920 × 1080 от центра каждого вертикального разделителя отводится по 36 px слева и справа. Между лидом и медной чертой оставляем 48 px, между чертой и иконками — 46 px. Под каждой иконкой оставляем 22 px до подписи. Под всей строкой иконок с подписями резервируем ещё 32 px перед нижней безопасной границей. Высота иконки — минимум 8% холста, то есть 87 px при высоте 1080 px.
++
++Итоговый файл — JPEG в sRGB, формат 16:9, целевой размер 1920 × 1080, минимум 1280 × 720, до 1 000 000 байт включительно. Перед передачей проверяем, что заголовок и тезисы различимы на телефоне без увеличения. См. [визуальный стандарт](../standards/visual_identity.yaml) и [SVG-макет](cover_template.svg).
++
++## Универсальный промпт
++
++Подставь значения из согласованного плана, приложи референс Railway Mania и передай промпт агенту подготовки обложек.
+
+ ```text
+-Design a striking 16:9 editorial cover for The Progress Equation.
+-Use the attached Railway Mania cover as a reference for scale, depth, lighting
+-and composition. Build one continuous scene, with dark space for text on the
+-left opening into a large, tactile object of study on the right.
++Create a 16:9 editorial cover for The Progress Equation. Use the attached
++Railway Mania cover as the reference for composition, lighting and depth.
+
+-Article ID and type: {{ARTICLE_ID}} · {{ARTICLE_TYPE}}
++Article ID: {{ARTICLE_ID}}
++Article type: {{ARTICLE_TYPE}}
+ Title: {{TITLE}}
+-Subtitle: {{SHORT_ANGLE}}
+-Description: {{LEAD}}
+-Three points and their icon concepts:
+-1. {{POINT_1}} · {{ICON_1}}
+-2. {{POINT_2}} · {{ICON_2}}
+-3. {{POINT_3}} · {{ICON_3}}
+-Foreground subject: {{SUBJECT_AND_SETTING}}
+-Background chart, when available: {{APPROVED_CHART_AND_SOURCE_CREDIT}}
++Subtitle (the article's angle): {{SHORT_ANGLE}}
++Lead: {{LEAD}}
++Three callouts and their icon concepts:
++1. {{POINT_1}} / {{ICON_1}}
++2. {{POINT_2}} / {{ICON_2}}
++3. {{POINT_3}} / {{ICON_3}}
++Foreground subject and setting: {{SUBJECT_AND_SETTING}}
+
+-Visual composition
+-- Place the subject large on the right and into the lower half. Give its
+-  silhouette, surfaces and shadows enough detail to draw the first glance.
+-  Let the subject and setting reach the right or lower edge where the crop
+-  makes sense. Keep meaningful details within the safe area.
+-- Use a deep navy backdrop, believable technical or documentary lighting,
+-  and real material textures. For historical subjects, copper, sepia and
+-  controlled atmospheric depth can reinforce the period. For programming,
+-  the foreground can be a large, readable diagram of real project files
+-  or components. Integrate it into the same composition.
+-- Make turquoise (#2DD4BF) the recurring accent. Carry it through the chart,
+-  icons, article ID and selected light or material details. Copper and sepia
+-  can support historical or industrial subjects as secondary accents.
+-- Place the approved chart behind the subject, in the same scene. Use
+-  turquoise lines, a subdued grid and light where they fit the setting.
+-  Let the foreground overlap a quiet part of the plot, away from important
+-  values and the source credit. Keep axes, units, essential labels and the
+-  actual shape of the data readable. Use the dark setting as the background
+-  when the plan has no suitable chart.
+-- Keep the left side quiet and high contrast. Put THE PROGRESS EQUATION and
+-  RESEARCH AND ANALYTICS in the upper left and the current ID and type in the
+-  upper right. Set the title, then the short subtitle and a lead spanning at
+-  least three rendered lines. Place three subject-specific icons and points
+-  beneath the lead on the left. Each icon is at least 8% of the cover height.
++Build one continuous scene. Keep the left side dark and quiet for type. In the
++right and lower half, place a large, immediately recognizable subject. Use
++plausible technical or documentary photography, tactile materials and
++controlled lighting. For a programming piece, a readable diagram of real
++project folders or components can be the subject. Keep meaningful details
++within the safe area.
+
+-Production
+-Generate the photographic subject and setting as clean, text-free artwork
+-with room for the plot layer. Where useful, deliver a transparent foreground
+-and a separate background. Compose the chart, exact typography, ID, icons
+-and source credit programmatically. Use a relevant figure from the article,
+-or a credited, closely related published chart if the article has no charts.
+-Use the current approved text and data for the issue. The reference provides
+-visual direction.
++Use deep navy (#101A29) as the base. Behind the subject, add a restrained
++turquoise (#2DD4BF) graph-like trace for visual depth. Omit real data, axes,
++ticks, values, labels, legends and source lines. Keep the trace behind the
++subject and clear of the text. Use turquoise sparingly in the scene lighting.
++
++Place THE PROGRESS EQUATION and RESEARCH AND ANALYTICS at top left. Continue
++the second line with a thin muted horizontal rule to the right edge of the
++text column. At top right, put the article ID on a copper (#C8855B) badge
++and the article type in neutral lettering. On the left, set the exact title
++first, the subtitle second, and the lead in three to four rendered lines.
++
++Under the lead, add a short copper rule. Allow 48 px above it and 46 px below
++it on the 1920 × 1080 canvas. Set three copper icon callouts in a row. Each
++icon is at least 8% of canvas height, with 22 px before its caption. Draw two
++thin muted vertical separators and reserve 36 px on each side of their
++centers for background only. Reserve another 32 px below the callout row
++before the lower safe margin.
++
++For generated artwork, prepare a text-free setting and, where useful, a
++separate transparent foreground. Compose the decorative trace, exact text,
++badge, icons and rules programmatically with the project template. Check
++the title, callouts, cropping and contrast at phone preview size. Deliver an
++sRGB JPEG in 16:9 at 1920 × 1080 where possible, at least 1280 × 720, no
++larger than 1,000,000 bytes.
+ ```
+-
+-In the final composition, check that the subject, chart and setting read as
+-one scene, that the title is immediate, and that the three icons are readable
+-at preview size. Cover charts provide visual context and their provenance
+-belongs to the cover.
+--- a/templates/cover_template.svg
++++ b/templates/cover_template.svg
+@@ -3,26 +3,34 @@
+   <rect id="background" width="1920" height="1080" fill="#101A29"/>
+   <!-- Optional photographic setting, fading toward the text column. -->
+   <rect id="scene-artwork" x="0" y="0" width="1920" height="1080" fill="none"/>
+-  <!-- Optional article chart, or a cited external chart for an article without charts. -->
+-  <g id="background-chart">
+-    <rect id="chart-area" x="1090" y="131" width="745" height="534" fill="none"/>
+-  </g>
++  <!-- Decorative graphic behind the foreground subject. The coordinates are illustrative. -->
++  <polyline id="decorative-trace" fill="none" stroke="#2DD4BF" stroke-opacity="0.6"
++            stroke-width="4" stroke-linecap="round" stroke-linejoin="round"
++            points="1030,629 1090,614 1139,619 1190,582 1237,575 1286,530 1317,538 1355,503 1397,482 1437,432 1460,438 1493,397 1521,381 1550,341 1580,361 1616,301 1647,310 1680,252 1704,263 1736,210 1756,246 1779,275 1800,311 1827,298 1854,339 1884,370 1919,385"/>
+   <rect id="artwork" x="820" y="115" width="1100" height="965" fill="none"/>
+   <rect id="layered-foreground" x="760" y="345" width="1160" height="735" fill="none"/>
+   <g fill="#F1F5F9" font-family="Inter, DejaVu Sans" transform="translate(86 53)">
+     <text id="wordmark" y="28" font-size="31" letter-spacing="5">THE PROGRESS EQUATION</text>
+     <text id="descriptor" y="75" font-size="22" letter-spacing="5">RESEARCH AND ANALYTICS</text>
++    <line id="descriptor-rule" x1="444" y1="67" x2="970" y2="67" stroke="#64748B" stroke-width="3"/>
+     <text id="title" y="233" font-size="105" font-weight="700">{{article title}}</text>
+     <text id="subtitle" y="314" font-size="57">{{subtitle}}</text>
+     <text id="description" y="460" font-size="32">{{description}}</text>
+-    <!-- The three icons follow the description inside the left column. -->
++    <!-- Preserve clear space above and below the copper rule and below the callout row. -->
+     <g id="callouts" transform="translate(0 670)">
+-      <path d="M0 0h130" stroke="#2DD4BF" stroke-width="4"/>
+-      <!-- Icons are at least 87 pixels tall at the 1080-pixel working height. -->
+-      <text x="0" y="158" font-size="31">{{point 1}}</text>
+-      <text x="323" y="158" font-size="31">{{point 2}}</text>
+-      <text x="646" y="158" font-size="31">{{point 3}}</text>
++      <path d="M0 0h130" stroke="#C8855B" stroke-width="4"/>
++      <!-- Copper icons are at least 87 pixels tall at the 1080-pixel working height. -->
++      <!-- Keep the 36-pixel strips beside each vertical rule clear of icons and captions. -->
++      <path d="M287 52v160 M610 52v160" stroke="#64748B" stroke-width="3"/>
++      <text x="0" y="179" font-size="31">{{point 1}}</text>
++      <text x="323" y="179" font-size="31">{{point 2}}</text>
++      <text x="646" y="179" font-size="31">{{point 3}}</text>
+     </g>
+   </g>
+-  <text id="badge" x="1834" y="81" text-anchor="end" fill="#94A3B8" font-family="Inter, DejaVu Sans" font-size="24">{{article ID}} · {{article type}}</text>
++  <g id="badge" font-family="Inter, DejaVu Sans">
++    <rect x="1448" y="49" width="142" height="59" fill="#C8855B"/>
++    <rect x="1448" y="49" width="386" height="59" fill="none" stroke="#94A3B8"/>
++    <text x="1469" y="88" fill="#101A29" font-size="32" font-weight="700">{{article ID}}</text>
++    <text x="1614" y="87" fill="#F1F5F9" font-size="24">{{article type}}</text>
++  </g>
+ </svg>
+--- a/.agents/skills/cover-designer/SKILL.md
++++ b/.agents/skills/cover-designer/SKILL.md
+@@ -11,17 +11,21 @@
+ their own author-approved composition in the plan.
+
+ 1. Check the approved plan, exact cover copy and artwork provenance. L001 uses
+-   the accepted composition, L001 and Literature Review. The reference's
+-   original copy and curve are design material.
++   the accepted composition, L001 and Literature Review. Use the
++   [shared prompt](../../../templates/cover_prompt.md) for all cover types.
+ 2. Obtain authorized local artwork. If generating, ask for a text-free
+    thematic illustration. Omit logos, letters, imaginary numbers and curves.
+-   Use only approved Research data for any real plot. Save the actual prompt
+-   and tool in the package when generation was used. Otherwise retain rights,
+-   origin and attribution in the manifest as appropriate.
++   Save the actual prompt and tool in the package when generation was used.
++   Otherwise retain rights, origin and attribution in the manifest as
++   appropriate.
+ 3. Keep the original in `work/` or system temp. Run
+-   `compose-cover <edition> --artwork <local-file>`. Record alt text. Inspect
+-   safe areas, wrap, contrast, badge, cropping and mobile legibility. Confirm
+-   one final cover and the byte limit.
++   `compose-cover <edition> --artwork <local-file>`. For layered artwork,
++   supply the approved setting with `--scene-artwork`. Use the template's
++   decorative turquoise trace behind the subject and copper for the article
++   ID badge and three icons. Record alt text. Inspect safe areas, wrap,
++   contrast, badge, cropping and mobile legibility. Check the header rule,
++   the clear space on each side of both callout separators and around the
++   copper rule and icon row. Confirm one final cover and the byte limit.
+ 4. If artwork or rights are unavailable, record the blocker and request the
+    missing original or permission. Keep the draft open.
+
+--- a/src/progress_equation_editor/covers/compose.py
++++ b/src/progress_equation_editor/covers/compose.py
+@@ -191,14 +191,18 @@
+         unit = max(min_unit, int(unit * identity["resize_factor"]))
+
+
+-def _draw_callouts(draw, items, *, left, right, y, bottom, family, fallback, colors, accent, size):
++def _draw_callouts(draw, items, *, left, right, y, bottom, family, fallback, colors, accent, rule_color, size):
+     if len(items) != 3:
+         raise EditorialError("The cover requires three callouts")
+     column_width = (right - left) // 3
+     draw.line((left, y, left + 130, y), fill=accent, width=4)
++    icon_y = y + 46
++    caption_y = icon_y + size + 22
++    separator_clearance = 36
++    caption_width = column_width - 2 * separator_clearance
++    content_bottom = caption_y
+     for index, callout in enumerate(items):
+         x = left + index * column_width
+-        icon_y = y + 34
+         scale = size / 48
+         stroke = max(3, round(3 * scale))
+
+@@ -216,12 +220,17 @@
+         else:
+             draw.ellipse(box(0, 0, 36, 36), outline=accent, width=stroke)
+             draw.line(box(31, 31, 48, 48), fill=accent, width=stroke)
+-        face, lines = _fit(callout, family, fallback, 34, 30, column_width - 28, 2, bold=True)
++        face, lines = _fit(callout, family, fallback, 34, 30, caption_width, 2, bold=True)
+         for row, line in enumerate(lines):
+-            position = (x, icon_y + size + 14 + row * 42)
+-            if draw.textbbox(position, line, font=face, anchor="lt")[3] > bottom:
++            position = (x, caption_y + row * 42)
++            line_bottom = draw.textbbox(position, line, font=face, anchor="lt")[3]
++            if line_bottom > bottom:
+                 raise EditorialError("Cover callouts exceed the lower safe margin")
++            content_bottom = max(content_bottom, line_bottom)
+             draw.text(position, line, fill=colors["text"], font=face, anchor="lt")
++    for boundary in (1, 2):
++        x = left + boundary * column_width - separator_clearance
++        draw.line((x, icon_y + 6, x, content_bottom), fill=rule_color, width=3)
+
+
+ def compose_cover(
+@@ -264,6 +273,23 @@
+         mask.paste(fade.point(lambda value: round(value * 0.73)), (fade_start, 0))
+         canvas.paste(scene, (0, 0), mask)
+     chart_copy = copy.get("background_chart")
++    trace = by_id.get("decorative-trace")
++    if trace is not None and (chart_copy is not None or background_chart is not None):
++        raise EditorialError("Use the decorative cover trace in place of a data chart")
++    if trace is not None:
++        points = [tuple(map(int, point.split(","))) for point in trace.attrib["points"].split()]
++        teal = ImageColor.getrgb(identity["cover_trace_accent"])
++        stroke_width = int(trace.attrib["stroke-width"])
++        stroke_opacity = float(trace.attrib["stroke-opacity"])
++        motif = Image.new("RGBA", canvas.size)
++        draw_trace = ImageDraw.Draw(motif)
++        draw_trace.line(points, fill=(*teal, 28), width=stroke_width + 13, joint="curve")
++        draw_trace.line(points, fill=(*teal, round(255 * stroke_opacity)), width=stroke_width, joint="curve")
++        ramp_width = round(width * 0.20)
++        fade = Image.new("L", canvas.size, 255)
++        ramp = Image.linear_gradient("L").rotate(90, expand=True).resize((ramp_width, height))
++        fade.paste(ramp, (points[0][0], 0))
++        canvas.paste(motif, (0, 0), ImageChops.multiply(motif.getchannel("A"), fade))
+     if (chart_copy is None) != (background_chart is None):
+         raise EditorialError("Supply the local chart image only when it is included in the approved cover plan")
+     if background_chart is not None:
+@@ -279,6 +305,7 @@
+         ImageDraw.Draw(canvas).text((x, y), credit, font=credit_font, fill=colors["muted"], anchor="lt")
+         chart = ImageOps.contain(_load_artwork(background_chart).convert("RGBA"), (chart_width, chart_height - 34))
+         canvas.paste(chart, (x, y + 34), chart)
++    if background_chart is not None or (trace is not None and scene_artwork is not None):
+         region = by_id["layered-foreground"].attrib
+         x, y, art_width, art_height = (int(region[key]) for key in ("x", "y", "width", "height"))
+         bounds = source.getbbox()
+@@ -323,7 +350,16 @@
+     wordmark = " ".join(identity["wordmark"])
+     descriptor = " ".join(identity["descriptor"])
+     label(wordmark, (left, top), 31, colors["text"], bold=True)
+-    label(descriptor, (left, top + 55), 22, colors["muted"])
++    descriptor_face = font(family, fallback, 22)
++    descriptor_position = (left, top + 55)
++    draw.text(descriptor_position, descriptor, font=descriptor_face, fill=colors["muted"], anchor="lt")
++    _, descriptor_top, descriptor_right, descriptor_bottom = draw.textbbox(
++        descriptor_position, descriptor, font=descriptor_face, anchor="lt"
++    )
++    descriptor_rule = by_id.get("descriptor-rule")
++    rule_color = descriptor_rule.attrib["stroke"] if descriptor_rule is not None else colors["muted"]
++    rule_y = (descriptor_top + descriptor_bottom) // 2
++    draw.line((descriptor_right + 26, rule_y, left + text_width, rule_y), fill=rule_color, width=3)
+     badge_id = publication["id"]
+     badge_kind = TYPE_NAMES[publication["type"]].upper()
+     kind_font = font(family, fallback, 24)
+@@ -344,8 +380,10 @@
+     face, lines = _fit(copy["description"], family, fallback, 34, 28, text_width, lead["max"])
+     if len(lines) < lead["min"]:
+         raise EditorialError("The cover description must span at least three rendered lines")
+-    y = block(lines, face, y + 38, colors["muted"], round(face.size * 1.32))
++    line_height = round(face.size * 1.32)
++    y = block(lines, face, y + 38, colors["muted"], line_height)
++    description_bottom = draw.textbbox((left, y - line_height), lines[-1], font=face, anchor="lt")[3]
+     _draw_callouts(draw, copy["callouts"], left=left, right=left + text_width,
+-                   y=y + 24, bottom=height - top, family=family, fallback=fallback, colors=colors,
+-                   accent=accent, size=ceil(height * identity["icon_min_height_ratio"]))
++                   y=description_bottom + 48, bottom=height - top - 32, family=family, fallback=fallback,
++                   colors=colors, accent=accent, rule_color=rule_color, size=ceil(height * identity["icon_min_height_ratio"]))
+     return optimize_jpeg(canvas, identity)
+--- a/README.md
++++ b/README.md
+@@ -60,10 +60,9 @@
+ first independent approval. The author records a real approval in the manifest
+ using fields in [the protected policy](standards/protection_policy.md).
+ Use supplied local artwork or approved generation, then visually inspect the
+-composited cover and every chart. To add a cover chart, set `background_chart`
+-in the approved cover block with `credit`, `sha256` and either `figure_id`
+-from the article plan or `source_url` for an external chart when the article
+-has no charts. Pass the approved local PNG with `compose-cover --background-chart`.
++composited cover and every chart. Follow the
++[cover layout and reusable prompt](templates/cover_prompt.md) for all
++publication types.
+ For a separate background setting, record its `credit` and `sha256` in
+ `scene_artwork` in the cover block and supply it with `--scene-artwork`.
+ The Writer supplies Markdown and its claim
+--- a/tests/test_demo.py
++++ b/tests/test_demo.py
+@@ -14,7 +14,7 @@
+ from progress_equation_editor.charts.data import histogram, series
+ from progress_equation_editor.charts.render import build_figure
+ from progress_equation_editor.cli import main
+-from progress_equation_editor.covers.compose import approved_cover_copy, cover_asset_metadata
++from progress_equation_editor.covers.compose import approved_cover_copy
+ from progress_equation_editor.pipeline import Publication, init_publication
+ from progress_equation_editor.validation.contracts import validate_input
+ from progress_equation_editor.validation.files import EditorialError, file_sha256, file_tree, hash_paths, read_json
+@@ -133,41 +133,34 @@
+     assert path.stat().st_size <= MAX_IMAGE_BYTES
+     with Image.open(path) as rendered:
+         assert rendered.getpixel((4, 4)) == pytest.approx((16, 26, 41), abs=3)
+-        assert any(red < 80 and green > 180 and blue > 140
++        assert any(red > 185 and 120 < green < 145 and 75 < blue < 105
+                    for red, green, blue in rendered.crop((1360, 49, 1833, 105)).get_flattened_data())
+
+
+-def test_external_cover_chart_uses_approved_file_and_records_its_source(repo, artwork):
++def test_cover_scene_uses_a_decorative_trace(repo, artwork):
+     draft = open_draft(repo)
+     write_plan(draft)
+-    chart = repo / "work" / "chart.png"
+-    Image.new("RGBA", (100, 100), "#2DD4BF").save(chart)
+     plan = draft.folder / "article_plan.md"
+     contents = plan.read_text()
+     start = contents.index("```cover\n") + len("```cover\n")
+     stop = contents.index("\n```", start)
+     copy = approved_cover_copy(contents, draft.id)
+-    copy["background_chart"] = {
+-        "credit": "Synthetic chart fixture",
+-        "source_url": "https://example.com/fixture",
+-        "sha256": file_sha256(chart),
+-    }
+     copy["scene_artwork"] = {"credit": "Synthetic scene fixture", "sha256": file_sha256(artwork)}
+     plan.write_text(contents[:start] + json.dumps(copy) + contents[stop:])
+-    with pytest.raises(EditorialError, match="article has charts"):
+-        cover_asset_metadata(copy, chart_fixture())
+     draft.validate_plan()
+     write_approval(draft, "plan")
+     with pytest.raises(EditorialError, match="included in the approved cover plan"):
+-        draft.compose_cover(artwork, scene_artwork=artwork)
+-    result = draft.compose_cover(artwork, background_chart=chart, scene_artwork=artwork)
++        draft.compose_cover(artwork)
++    with pytest.raises(EditorialError, match="decorative cover trace"):
++        draft.compose_cover(artwork, background_chart=artwork, scene_artwork=artwork)
++    draft.validate_plan()
++    write_approval(draft, "plan")
++    result = draft.compose_cover(artwork, scene_artwork=artwork)
+     assert result["status"] == "ASSETS_READY"
+-    assert "https://example.com/fixture" in result["artifacts"][0]["attribution"]
+     assert "Synthetic scene fixture" in result["artifacts"][0]["attribution"]
+-    make_article(draft, [])
+-    draft.export_html()
+-    for name in ("article.md", "article.html", "claim_map.json", "references.md"):
+-        assert "https://example.com/fixture" not in (draft.folder / name).read_text()
++    with Image.open(draft.folder / "cover.jpg") as rendered:
++        red, green, blue = rendered.getpixel((1736, 210))
++        assert green > red + 55 and blue > red + 45
+
+
+ @pytest.mark.parametrize("kind", ["revision", "missing_gate", "not_verified", "placeholder_source"])

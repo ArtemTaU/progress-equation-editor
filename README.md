@@ -60,7 +60,12 @@ the hash. Give the author the plan hash, input hash and standards hash for the
 first independent approval. The author records a real approval in the manifest
 using fields in [the protected policy](standards/protection_policy.md).
 Use supplied local artwork or approved generation, then visually inspect the
-composited cover and every chart. The Writer supplies Markdown and its claim
+composited cover and every chart. Follow the
+[cover layout and reusable prompt](templates/cover_prompt.md) for all
+publication types.
+For a separate background setting, record its `credit` and `sha256` in
+`scene_artwork` in the cover block and supply it with `--scene-artwork`.
+The Writer supplies Markdown and its claim
 map and source list. The HTML exporter derives the local HTML from Markdown.
 The Reviewer reads the actual source content and records all seven gates for
 the current reviewed content hash. After PASS, the LinkedIn Publisher prepares
