@@ -1,0 +1,1 @@
+"""Programmatic typographic cover composition."""

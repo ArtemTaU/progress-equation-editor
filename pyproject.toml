@@ -2,4 +2,27 @@
 name = "progress-equation-editor"
 version = "0.1.0"
 requires-python = ">=3.15"
-dependencies = []
+dependencies = [
+  "defusedxml",
+  "jsonschema",
+  "kaleido",
+  "markdown-it-py",
+  "pillow",
+  "plotly",
+  "pyarrow",
+  "pydantic",
+  "pyyaml",
+]
+
+[project.scripts]
+progress-editor = "progress_equation_editor.cli:main"
+
+[dependency-groups]
+dev = ["pytest"]
+
+[build-system]
+requires = ["uv_build>=0.11,<0.14"]
+build-backend = "uv_build"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
