@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "suggested_mentions",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "properties": {
+      "name": {
+        "type": "string",
+        "pattern": "\\S"
+      },
+      "profile_url": {
+        "type": "string",
+        "format": "uri",
+        "pattern": "^https://(?:[a-z]{2,3}\\.)?(?:www\\.)?linkedin\\.com/in/[^\\s/?#]+/?(?:[?#].*)?$"
+      },
+      "reason": {
+        "type": "string",
+        "pattern": "\\S"
+      },
+      "verification_status": {
+        "enum": [
+          "verified",
+          "unverified"
+        ]
+      },
+      "approved": {
+        "type": "boolean",
+        "default": false
+      }
+    },
+    "required": [
+      "name",
+      "profile_url",
+      "reason",
+      "verification_status",
+      "approved"
+    ],
+    "additionalProperties": false
+  }
+}

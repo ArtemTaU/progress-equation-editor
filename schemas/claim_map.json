@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "claim_map",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string",
+        "pattern": "\\S"
+      },
+      "quote": {
+        "type": "string",
+        "pattern": "\\S"
+      },
+      "finding_ids": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "pattern": "^F[0-9]{2,}$"
+        },
+        "uniqueItems": true
+      },
+      "source_ids": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "pattern": "^S[0-9]{2,}$"
+        },
+        "minItems": 1,
+        "uniqueItems": true
+      }
+    },
+    "required": [
+      "id",
+      "quote",
+      "finding_ids",
+      "source_ids"
+    ],
+    "additionalProperties": false
+  },
+  "minItems": 1
+}

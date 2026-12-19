@@ -1,0 +1,423 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "publication_package",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[LRGPI](?!000)[0-9]{3}$"
+    },
+    "title": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "type": {
+      "enum": [
+        "literature_review",
+        "research",
+        "general",
+        "programming",
+        "information"
+      ]
+    },
+    "research_version": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "research_ref": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "publication_version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "input_hash": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "standard_hashes": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {
+        "type": "string",
+        "minLength": 1,
+        "pattern": "^(?![./](/|$))(?!/)(?!.*(?:^|/)\\.{1,2}(?:/|$))(?!.*//)(?!.*[/]$)[^\\\\:\\x00-\\x1f]+$"
+      },
+      "additionalProperties": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{64}$"
+      }
+    },
+    "status": {
+      "enum": [
+        "IMPORTED",
+        "PLAN_DRAFT",
+        "PLAN_APPROVED",
+        "ASSETS_READY",
+        "ARTICLE_DRAFT",
+        "REVIEW_PASSED",
+        "DISTRIBUTION_READY",
+        "APPROVED",
+        "BLOCKED"
+      ]
+    },
+    "plan_hash": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "reviewed_content_hash": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "package_hash": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "generator": {
+      "type": "object",
+      "properties": {
+        "agent": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "model": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "code_version": {
+          "type": "string",
+          "pattern": "^(uncommitted|[0-9a-f]{40}|[0-9a-f]{64})$"
+        }
+      },
+      "required": [
+        "agent",
+        "model",
+        "code_version"
+      ],
+      "additionalProperties": false
+    },
+    "artifacts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^(?![./](/|$))(?!/)(?!.*(?:^|/)\\.{1,2}(?:/|$))(?!.*//)(?!.*[/]$)[^\\\\:\\x00-\\x1f]+$"
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "size_bytes": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "width": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "height": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "alt_text": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "origin": {
+            "enum": [
+              "programmatic",
+              "ai_generated",
+              "licensed",
+              "author_provided"
+            ]
+          },
+          "attribution": {
+            "type": "string",
+            "pattern": "\\S"
+          }
+        },
+        "required": [
+          "path",
+          "sha256",
+          "size_bytes"
+        ],
+        "additionalProperties": false,
+        "dependentRequired": {
+          "alt_text": [
+            "origin"
+          ],
+          "origin": [
+            "alt_text"
+          ]
+        }
+      }
+    },
+    "approvals": {
+      "type": "object",
+      "properties": {
+        "plan": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "approved_by": {
+                  "type": "string",
+                  "pattern": "\\S"
+                },
+                "approved_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "(?:Z|\\+00:00)$"
+                },
+                "approval_ref": {
+                  "type": "string",
+                  "pattern": "\\S"
+                },
+                "content_hash": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{64}$"
+                },
+                "input_hash": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{64}$"
+                },
+                "standards_hash": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{64}$"
+                }
+              },
+              "required": [
+                "approved_by",
+                "approved_at",
+                "approval_ref",
+                "content_hash",
+                "input_hash",
+                "standards_hash"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "final": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "approved_by": {
+                  "type": "string",
+                  "pattern": "\\S"
+                },
+                "approved_at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "pattern": "(?:Z|\\+00:00)$"
+                },
+                "approval_ref": {
+                  "type": "string",
+                  "pattern": "\\S"
+                },
+                "content_hash": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{64}$"
+                },
+                "input_hash": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{64}$"
+                },
+                "standards_hash": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{64}$"
+                }
+              },
+              "required": [
+                "approved_by",
+                "approved_at",
+                "approval_ref",
+                "content_hash",
+                "input_hash",
+                "standards_hash"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "plan",
+        "final"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "id",
+    "title",
+    "type",
+    "research_version",
+    "research_ref",
+    "publication_version",
+    "input_hash",
+    "standard_hashes",
+    "status",
+    "plan_hash",
+    "reviewed_content_hash",
+    "package_hash",
+    "generator",
+    "artifacts",
+    "approvals"
+  ],
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "id": {
+            "pattern": "^L"
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
+      "then": {
+        "properties": {
+          "type": {
+            "enum": [
+              "literature_review"
+            ]
+          }
+        },
+        "required": [
+          "type"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "id": {
+            "pattern": "^R"
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
+      "then": {
+        "properties": {
+          "type": {
+            "enum": [
+              "research"
+            ]
+          }
+        },
+        "required": [
+          "type"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "id": {
+            "pattern": "^G"
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
+      "then": {
+        "properties": {
+          "type": {
+            "enum": [
+              "general"
+            ]
+          }
+        },
+        "required": [
+          "type"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "id": {
+            "pattern": "^P"
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
+      "then": {
+        "properties": {
+          "type": {
+            "enum": [
+              "programming"
+            ]
+          }
+        },
+        "required": [
+          "type"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "id": {
+            "pattern": "^I"
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
+      "then": {
+        "properties": {
+          "type": {
+            "enum": [
+              "information"
+            ]
+          }
+        },
+        "required": [
+          "type"
+        ]
+      }
+    }
+  ]
+}

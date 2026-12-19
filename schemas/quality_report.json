@@ -1,0 +1,239 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "quality_report",
+  "type": "object",
+  "properties": {
+    "status": {
+      "enum": [
+        "PASS",
+        "REVISION_REQUIRED",
+        "REJECT"
+      ]
+    },
+    "checks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "gate": {
+            "enum": [
+              "factual_accuracy",
+              "numerical_accuracy",
+              "source_verification",
+              "scientific_integrity",
+              "visual_consistency",
+              "writing_quality",
+              "limitations"
+            ]
+          },
+          "status": {
+            "enum": [
+              "PASS",
+              "FAIL",
+              "NOT_VERIFIED"
+            ]
+          },
+          "notes": {
+            "type": "string",
+            "pattern": "\\S"
+          }
+        },
+        "required": [
+          "gate",
+          "status",
+          "notes"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 7,
+      "maxItems": 7,
+      "allOf": [
+        {
+          "contains": {
+            "properties": {
+              "gate": {
+                "enum": [
+                  "factual_accuracy"
+                ]
+              }
+            },
+            "required": [
+              "gate"
+            ]
+          }
+        },
+        {
+          "contains": {
+            "properties": {
+              "gate": {
+                "enum": [
+                  "numerical_accuracy"
+                ]
+              }
+            },
+            "required": [
+              "gate"
+            ]
+          }
+        },
+        {
+          "contains": {
+            "properties": {
+              "gate": {
+                "enum": [
+                  "source_verification"
+                ]
+              }
+            },
+            "required": [
+              "gate"
+            ]
+          }
+        },
+        {
+          "contains": {
+            "properties": {
+              "gate": {
+                "enum": [
+                  "scientific_integrity"
+                ]
+              }
+            },
+            "required": [
+              "gate"
+            ]
+          }
+        },
+        {
+          "contains": {
+            "properties": {
+              "gate": {
+                "enum": [
+                  "visual_consistency"
+                ]
+              }
+            },
+            "required": [
+              "gate"
+            ]
+          }
+        },
+        {
+          "contains": {
+            "properties": {
+              "gate": {
+                "enum": [
+                  "writing_quality"
+                ]
+              }
+            },
+            "required": [
+              "gate"
+            ]
+          }
+        },
+        {
+          "contains": {
+            "properties": {
+              "gate": {
+                "enum": [
+                  "limitations"
+                ]
+              }
+            },
+            "required": [
+              "gate"
+            ]
+          }
+        }
+      ]
+    },
+    "issues": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "severity": {
+            "enum": [
+              "critical",
+              "major",
+              "minor"
+            ]
+          },
+          "location": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "description": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "required_action": {
+            "type": "string",
+            "pattern": "\\S"
+          }
+        },
+        "required": [
+          "id",
+          "severity",
+          "location",
+          "description",
+          "required_action"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "reviewed_content_hash": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  },
+  "required": [
+    "status",
+    "checks",
+    "issues",
+    "reviewed_content_hash"
+  ],
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "enum": [
+              "PASS"
+            ]
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "then": {
+        "properties": {
+          "issues": {
+            "maxItems": 0
+          },
+          "checks": {
+            "items": {
+              "properties": {
+                "status": {
+                  "enum": [
+                    "PASS"
+                  ]
+                }
+              },
+              "required": [
+                "status"
+              ]
+            }
+          }
+        }
+      }
+    }
+  ]
+}

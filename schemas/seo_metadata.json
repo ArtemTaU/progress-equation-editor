@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "seo_metadata",
+  "type": "object",
+  "properties": {
+    "article_title": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "alternative_titles": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "\\S"
+      },
+      "minItems": 2,
+      "maxItems": 3,
+      "uniqueItems": true
+    },
+    "seo_title": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "seo_description": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "discussion_question": {
+      "type": "string",
+      "pattern": "\\S"
+    }
+  },
+  "required": [
+    "article_title",
+    "alternative_titles",
+    "seo_title",
+    "seo_description",
+    "discussion_question"
+  ],
+  "additionalProperties": false
+}
