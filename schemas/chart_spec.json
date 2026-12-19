@@ -1,0 +1,1448 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "chart_spec",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string",
+        "pattern": "^fig_(?:0[1-9]|[1-9][0-9]{1,})$"
+      },
+      "type": {
+        "enum": [
+          "line",
+          "bar",
+          "histogram",
+          "horizontal_stacked_bar",
+          "scatter",
+          "heatmap",
+          "stats",
+          "table"
+        ]
+      },
+      "finding_ids": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "pattern": "^F[0-9]{2,}$"
+        },
+        "minItems": 1,
+        "uniqueItems": true
+      },
+      "source_ids": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "pattern": "^S[0-9]{2,}$"
+        },
+        "minItems": 1,
+        "uniqueItems": true
+      },
+      "data": {
+        "type": "string",
+        "minLength": 1,
+        "pattern": "^(?![./](/|$))(?!/)(?!.*(?:^|/)\\.{1,2}(?:/|$))(?!.*//)(?!.*[/]$)[^\\\\:\\x00-\\x1f]+$"
+      },
+      "title": {
+        "type": "string",
+        "pattern": "\\S"
+      },
+      "subtitle": {
+        "type": "string",
+        "pattern": "\\S"
+      },
+      "x": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "column": {
+                "type": "string",
+                "pattern": "\\S"
+              },
+              "label": {
+                "type": "string",
+                "pattern": "\\S"
+              },
+              "unit": {
+                "type": "string",
+                "pattern": "\\S"
+              }
+            },
+            "required": [
+              "column",
+              "label",
+              "unit"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "label": {
+                "type": "string",
+                "pattern": "\\S"
+              },
+              "unit": {
+                "type": "string",
+                "pattern": "\\S"
+              }
+            },
+            "required": [
+              "label",
+              "unit"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      },
+      "y": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "column": {
+                "type": "string",
+                "pattern": "\\S"
+              },
+              "label": {
+                "type": "string",
+                "pattern": "\\S"
+              },
+              "unit": {
+                "type": "string",
+                "pattern": "\\S"
+              }
+            },
+            "required": [
+              "column",
+              "label",
+              "unit"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "measure": {
+                "enum": [
+                  "count",
+                  "percent",
+                  "density"
+                ]
+              },
+              "label": {
+                "type": "string",
+                "pattern": "\\S"
+              },
+              "unit": {
+                "type": "string",
+                "pattern": "\\S"
+              }
+            },
+            "required": [
+              "measure",
+              "label",
+              "unit"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      },
+      "transform": {
+        "oneOf": [
+          {
+            "enum": [
+              "none"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "enum": [
+                  "index"
+                ]
+              },
+              "base_x": {
+                "type": "string",
+                "pattern": "\\S"
+              },
+              "description": {
+                "type": "string",
+                "pattern": "\\S"
+              }
+            },
+            "required": [
+              "type",
+              "base_x",
+              "description"
+            ],
+            "additionalProperties": false
+          }
+        ],
+        "default": "none"
+      },
+      "annotations": {
+        "type": "array",
+        "items": {
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "enum": [
+                    "point",
+                    "highlight"
+                  ]
+                },
+                "x": {
+                  "type": "string",
+                  "pattern": "\\S"
+                },
+                "label": {
+                  "type": "string",
+                  "pattern": "\\S"
+                }
+              },
+              "required": [
+                "type",
+                "x",
+                "label"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "enum": [
+                    "median"
+                  ]
+                },
+                "label": {
+                  "type": "string",
+                  "pattern": "\\S"
+                }
+              },
+              "required": [
+                "type",
+                "label"
+              ],
+              "additionalProperties": false
+            }
+          ]
+        }
+      },
+      "caption": {
+        "type": "string",
+        "pattern": "\\S"
+      },
+      "alt_text": {
+        "type": "string",
+        "pattern": "\\S"
+      },
+      "sort": {
+        "enum": [
+          "ascending"
+        ]
+      },
+      "category_order": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "minItems": 1,
+        "uniqueItems": true
+      },
+      "bin_edges": {
+        "type": "array",
+        "items": {
+          "type": "number"
+        },
+        "minItems": 2
+      },
+      "bin_count": {
+        "type": "integer",
+        "minimum": 1
+      },
+      "fill": {
+        "type": "boolean"
+      },
+      "y_scale": {
+        "enum": [
+          "linear",
+          "log"
+        ]
+      },
+      "z": {
+        "type": "object",
+        "properties": {
+          "column": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "label": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "unit": {
+            "type": "string",
+            "pattern": "\\S"
+          }
+        },
+        "required": [
+          "column",
+          "label",
+          "unit"
+        ],
+        "additionalProperties": false
+      },
+      "series": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "column": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "label": {
+              "type": "string",
+              "pattern": "\\S"
+            }
+          },
+          "required": [
+            "column",
+            "label"
+          ],
+          "additionalProperties": false
+        },
+        "minItems": 2,
+        "maxItems": 7,
+        "uniqueItems": true
+      },
+      "metrics": {
+        "type": "object",
+        "properties": {
+          "label_column": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "value_column": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "unit_column": {
+            "type": "string",
+            "pattern": "\\S"
+          }
+        },
+        "required": [
+          "label_column",
+          "value_column"
+        ],
+        "additionalProperties": false
+      },
+      "columns": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "column": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "label": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "unit": {
+              "type": "string",
+              "pattern": "\\S"
+            }
+          },
+          "required": [
+            "column",
+            "label"
+          ],
+          "additionalProperties": false
+        },
+        "minItems": 1,
+        "uniqueItems": true
+      }
+    },
+    "required": [
+      "id",
+      "type",
+      "finding_ids",
+      "source_ids",
+      "data",
+      "title",
+      "subtitle",
+      "annotations",
+      "caption",
+      "alt_text"
+    ],
+    "additionalProperties": false,
+    "allOf": [
+      {
+        "if": {
+          "properties": {
+            "type": {
+              "enum": [
+                "line"
+              ]
+            }
+          },
+          "required": [
+            "type"
+          ]
+        },
+        "then": {
+          "required": [
+            "x",
+            "y",
+            "sort"
+          ],
+          "not": {
+            "anyOf": [
+              {
+                "required": [
+                  "category_order"
+                ]
+              },
+              {
+                "required": [
+                  "bin_edges"
+                ]
+              },
+              {
+                "required": [
+                  "bin_count"
+                ]
+              },
+              {
+                "required": [
+                  "z"
+                ]
+              },
+              {
+                "required": [
+                  "series"
+                ]
+              },
+              {
+                "required": [
+                  "metrics"
+                ]
+              },
+              {
+                "required": [
+                  "columns"
+                ]
+              }
+            ]
+          },
+          "properties": {
+            "y": {
+              "type": "object",
+              "properties": {
+                "column": {
+                  "type": "string",
+                  "pattern": "\\S"
+                },
+                "label": {
+                  "type": "string",
+                  "pattern": "\\S"
+                },
+                "unit": {
+                  "type": "string",
+                  "pattern": "\\S"
+                }
+              },
+              "required": [
+                "column",
+                "label",
+                "unit"
+              ],
+              "additionalProperties": false
+            },
+            "annotations": {
+              "items": {
+                "properties": {
+                  "type": {
+                    "enum": [
+                      "point"
+                    ]
+                  }
+                },
+                "required": [
+                  "type"
+                ]
+              }
+            },
+            "x": {
+              "type": "object",
+              "properties": {
+                "column": {
+                  "type": "string",
+                  "pattern": "\\S"
+                },
+                "label": {
+                  "type": "string",
+                  "pattern": "\\S"
+                },
+                "unit": {
+                  "type": "string",
+                  "pattern": "\\S"
+                }
+              },
+              "required": [
+                "column",
+                "label",
+                "unit"
+              ],
+              "additionalProperties": false
+            }
+          }
+        }
+      },
+      {
+        "if": {
+          "properties": {
+            "type": {
+              "enum": [
+                "bar"
+              ]
+            }
+          },
+          "required": [
+            "type"
+          ]
+        },
+        "then": {
+          "required": [
+            "x",
+            "y",
+            "category_order"
+          ],
+          "not": {
+            "anyOf": [
+              {
+                "required": [
+                  "sort"
+                ]
+              },
+              {
+                "required": [
+                  "bin_edges"
+                ]
+              },
+              {
+                "required": [
+                  "bin_count"
+                ]
+              },
+              {
+                "required": [
+                  "fill"
+                ]
+              },
+              {
+                "required": [
+                  "y_scale"
+                ]
+              },
+              {
+                "required": [
+                  "z"
+                ]
+              },
+              {
+                "required": [
+                  "series"
+                ]
+              },
+              {
+                "required": [
+                  "metrics"
+                ]
+              },
+              {
+                "required": [
+                  "columns"
+                ]
+              }
+            ]
+          },
+          "properties": {
+            "y": {
+              "type": "object",
+              "properties": {
+                "column": {
+                  "type": "string",
+                  "pattern": "\\S"
+                },
+                "label": {
+                  "type": "string",
+                  "pattern": "\\S"
+                },
+                "unit": {
+                  "type": "string",
+                  "pattern": "\\S"
+                }
+              },
+              "required": [
+                "column",
+                "label",
+                "unit"
+              ],
+              "additionalProperties": false
+            },
+            "annotations": {
+              "items": {
+                "properties": {
+                  "type": {
+                    "enum": [
+                      "point",
+                      "highlight"
+                    ]
+                  }
+                },
+                "required": [
+                  "type"
+                ]
+              }
+            },
+            "x": {
+              "type": "object",
+              "properties": {
+                "column": {
+                  "type": "string",
+                  "pattern": "\\S"
+                },
+                "label": {
+                  "type": "string",
+                  "pattern": "\\S"
+                },
+                "unit": {
+                  "type": "string",
+                  "pattern": "\\S"
+                }
+              },
+              "required": [
+                "column",
+                "label",
+                "unit"
+              ],
+              "additionalProperties": false
+            }
+          }
+        }
+      },
+      {
+        "if": {
+          "properties": {
+            "type": {
+              "enum": [
+                "histogram"
+              ]
+            }
+          },
+          "required": [
+            "type"
+          ]
+        },
+        "then": {
+          "required": [
+            "x",
+            "y"
+          ],
+          "not": {
+            "anyOf": [
+              {
+                "required": [
+                  "sort"
+                ]
+              },
+              {
+                "required": [
+                  "category_order"
+                ]
+              },
+              {
+                "required": [
+                  "fill"
+                ]
+              },
+              {
+                "required": [
+                  "y_scale"
+                ]
+              },
+              {
+                "required": [
+                  "z"
+                ]
+              },
+              {
+                "required": [
+                  "series"
+                ]
+              },
+              {
+                "required": [
+                  "metrics"
+                ]
+              },
+              {
+                "required": [
+                  "columns"
+                ]
+              }
+            ]
+          },
+          "properties": {
+            "y": {
+              "type": "object",
+              "properties": {
+                "measure": {
+                  "enum": [
+                    "count",
+                    "percent",
+                    "density"
+                  ]
+                },
+                "label": {
+                  "type": "string",
+                  "pattern": "\\S"
+                },
+                "unit": {
+                  "type": "string",
+                  "pattern": "\\S"
+                }
+              },
+              "required": [
+                "measure",
+                "label",
+                "unit"
+              ],
+              "additionalProperties": false
+            },
+            "annotations": {
+              "items": {
+                "properties": {
+                  "type": {
+                    "enum": [
+                      "median"
+                    ]
+                  }
+                },
+                "required": [
+                  "type"
+                ]
+              }
+            },
+            "transform": {
+              "enum": [
+                "none"
+              ]
+            },
+            "x": {
+              "type": "object",
+              "properties": {
+                "column": {
+                  "type": "string",
+                  "pattern": "\\S"
+                },
+                "label": {
+                  "type": "string",
+                  "pattern": "\\S"
+                },
+                "unit": {
+                  "type": "string",
+                  "pattern": "\\S"
+                }
+              },
+              "required": [
+                "column",
+                "label",
+                "unit"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "oneOf": [
+            {
+              "required": [
+                "bin_edges"
+              ]
+            },
+            {
+              "required": [
+                "bin_count"
+              ]
+            }
+          ]
+        }
+      },
+      {
+        "if": {
+          "properties": {
+            "type": {
+              "enum": [
+                "horizontal_stacked_bar"
+              ]
+            }
+          },
+          "required": [
+            "type"
+          ]
+        },
+        "then": {
+          "required": [
+            "x",
+            "y",
+            "series",
+            "category_order"
+          ],
+          "properties": {
+            "x": {
+              "type": "object",
+              "properties": {
+                "label": {
+                  "type": "string",
+                  "pattern": "\\S"
+                },
+                "unit": {
+                  "type": "string",
+                  "pattern": "\\S"
+                }
+              },
+              "required": [
+                "label",
+                "unit"
+              ],
+              "additionalProperties": false
+            },
+            "y": {
+              "type": "object",
+              "properties": {
+                "column": {
+                  "type": "string",
+                  "pattern": "\\S"
+                },
+                "label": {
+                  "type": "string",
+                  "pattern": "\\S"
+                },
+                "unit": {
+                  "type": "string",
+                  "pattern": "\\S"
+                }
+              },
+              "required": [
+                "column",
+                "label",
+                "unit"
+              ],
+              "additionalProperties": false
+            },
+            "series": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "column": {
+                    "type": "string",
+                    "pattern": "\\S"
+                  },
+                  "label": {
+                    "type": "string",
+                    "pattern": "\\S"
+                  }
+                },
+                "required": [
+                  "column",
+                  "label"
+                ],
+                "additionalProperties": false
+              },
+              "minItems": 2,
+              "maxItems": 7,
+              "uniqueItems": true
+            },
+            "category_order": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "\\S"
+              },
+              "minItems": 1,
+              "uniqueItems": true
+            },
+            "annotations": {
+              "maxItems": 0
+            },
+            "transform": {
+              "enum": [
+                "none"
+              ]
+            }
+          },
+          "not": {
+            "anyOf": [
+              {
+                "required": [
+                  "bin_count"
+                ]
+              },
+              {
+                "required": [
+                  "bin_edges"
+                ]
+              },
+              {
+                "required": [
+                  "columns"
+                ]
+              },
+              {
+                "required": [
+                  "fill"
+                ]
+              },
+              {
+                "required": [
+                  "metrics"
+                ]
+              },
+              {
+                "required": [
+                  "sort"
+                ]
+              },
+              {
+                "required": [
+                  "y_scale"
+                ]
+              },
+              {
+                "required": [
+                  "z"
+                ]
+              }
+            ]
+          }
+        }
+      },
+      {
+        "if": {
+          "properties": {
+            "type": {
+              "enum": [
+                "scatter"
+              ]
+            }
+          },
+          "required": [
+            "type"
+          ]
+        },
+        "then": {
+          "required": [
+            "x",
+            "y"
+          ],
+          "properties": {
+            "x": {
+              "type": "object",
+              "properties": {
+                "column": {
+                  "type": "string",
+                  "pattern": "\\S"
+                },
+                "label": {
+                  "type": "string",
+                  "pattern": "\\S"
+                },
+                "unit": {
+                  "type": "string",
+                  "pattern": "\\S"
+                }
+              },
+              "required": [
+                "column",
+                "label",
+                "unit"
+              ],
+              "additionalProperties": false
+            },
+            "y": {
+              "type": "object",
+              "properties": {
+                "column": {
+                  "type": "string",
+                  "pattern": "\\S"
+                },
+                "label": {
+                  "type": "string",
+                  "pattern": "\\S"
+                },
+                "unit": {
+                  "type": "string",
+                  "pattern": "\\S"
+                }
+              },
+              "required": [
+                "column",
+                "label",
+                "unit"
+              ],
+              "additionalProperties": false
+            },
+            "annotations": {
+              "maxItems": 0
+            },
+            "transform": {
+              "enum": [
+                "none"
+              ]
+            }
+          },
+          "not": {
+            "anyOf": [
+              {
+                "required": [
+                  "bin_count"
+                ]
+              },
+              {
+                "required": [
+                  "bin_edges"
+                ]
+              },
+              {
+                "required": [
+                  "category_order"
+                ]
+              },
+              {
+                "required": [
+                  "columns"
+                ]
+              },
+              {
+                "required": [
+                  "fill"
+                ]
+              },
+              {
+                "required": [
+                  "metrics"
+                ]
+              },
+              {
+                "required": [
+                  "series"
+                ]
+              },
+              {
+                "required": [
+                  "sort"
+                ]
+              },
+              {
+                "required": [
+                  "y_scale"
+                ]
+              },
+              {
+                "required": [
+                  "z"
+                ]
+              }
+            ]
+          }
+        }
+      },
+      {
+        "if": {
+          "properties": {
+            "type": {
+              "enum": [
+                "heatmap"
+              ]
+            }
+          },
+          "required": [
+            "type"
+          ]
+        },
+        "then": {
+          "required": [
+            "x",
+            "y",
+            "z"
+          ],
+          "properties": {
+            "x": {
+              "type": "object",
+              "properties": {
+                "column": {
+                  "type": "string",
+                  "pattern": "\\S"
+                },
+                "label": {
+                  "type": "string",
+                  "pattern": "\\S"
+                },
+                "unit": {
+                  "type": "string",
+                  "pattern": "\\S"
+                }
+              },
+              "required": [
+                "column",
+                "label",
+                "unit"
+              ],
+              "additionalProperties": false
+            },
+            "y": {
+              "type": "object",
+              "properties": {
+                "column": {
+                  "type": "string",
+                  "pattern": "\\S"
+                },
+                "label": {
+                  "type": "string",
+                  "pattern": "\\S"
+                },
+                "unit": {
+                  "type": "string",
+                  "pattern": "\\S"
+                }
+              },
+              "required": [
+                "column",
+                "label",
+                "unit"
+              ],
+              "additionalProperties": false
+            },
+            "z": {
+              "type": "object",
+              "properties": {
+                "column": {
+                  "type": "string",
+                  "pattern": "\\S"
+                },
+                "label": {
+                  "type": "string",
+                  "pattern": "\\S"
+                },
+                "unit": {
+                  "type": "string",
+                  "pattern": "\\S"
+                }
+              },
+              "required": [
+                "column",
+                "label",
+                "unit"
+              ],
+              "additionalProperties": false
+            },
+            "annotations": {
+              "maxItems": 0
+            },
+            "transform": {
+              "enum": [
+                "none"
+              ]
+            }
+          },
+          "not": {
+            "anyOf": [
+              {
+                "required": [
+                  "bin_count"
+                ]
+              },
+              {
+                "required": [
+                  "bin_edges"
+                ]
+              },
+              {
+                "required": [
+                  "category_order"
+                ]
+              },
+              {
+                "required": [
+                  "columns"
+                ]
+              },
+              {
+                "required": [
+                  "fill"
+                ]
+              },
+              {
+                "required": [
+                  "metrics"
+                ]
+              },
+              {
+                "required": [
+                  "series"
+                ]
+              },
+              {
+                "required": [
+                  "sort"
+                ]
+              },
+              {
+                "required": [
+                  "y_scale"
+                ]
+              }
+            ]
+          }
+        }
+      },
+      {
+        "if": {
+          "properties": {
+            "type": {
+              "enum": [
+                "stats"
+              ]
+            }
+          },
+          "required": [
+            "type"
+          ]
+        },
+        "then": {
+          "required": [
+            "metrics"
+          ],
+          "properties": {
+            "metrics": {
+              "type": "object",
+              "properties": {
+                "label_column": {
+                  "type": "string",
+                  "pattern": "\\S"
+                },
+                "value_column": {
+                  "type": "string",
+                  "pattern": "\\S"
+                },
+                "unit_column": {
+                  "type": "string",
+                  "pattern": "\\S"
+                }
+              },
+              "required": [
+                "label_column",
+                "value_column"
+              ],
+              "additionalProperties": false
+            },
+            "annotations": {
+              "maxItems": 0
+            },
+            "transform": {
+              "enum": [
+                "none"
+              ]
+            }
+          },
+          "not": {
+            "anyOf": [
+              {
+                "required": [
+                  "bin_count"
+                ]
+              },
+              {
+                "required": [
+                  "bin_edges"
+                ]
+              },
+              {
+                "required": [
+                  "category_order"
+                ]
+              },
+              {
+                "required": [
+                  "columns"
+                ]
+              },
+              {
+                "required": [
+                  "fill"
+                ]
+              },
+              {
+                "required": [
+                  "series"
+                ]
+              },
+              {
+                "required": [
+                  "sort"
+                ]
+              },
+              {
+                "required": [
+                  "x"
+                ]
+              },
+              {
+                "required": [
+                  "y"
+                ]
+              },
+              {
+                "required": [
+                  "y_scale"
+                ]
+              },
+              {
+                "required": [
+                  "z"
+                ]
+              }
+            ]
+          }
+        }
+      },
+      {
+        "if": {
+          "properties": {
+            "type": {
+              "enum": [
+                "table"
+              ]
+            }
+          },
+          "required": [
+            "type"
+          ]
+        },
+        "then": {
+          "required": [
+            "columns"
+          ],
+          "properties": {
+            "columns": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "column": {
+                    "type": "string",
+                    "pattern": "\\S"
+                  },
+                  "label": {
+                    "type": "string",
+                    "pattern": "\\S"
+                  },
+                  "unit": {
+                    "type": "string",
+                    "pattern": "\\S"
+                  }
+                },
+                "required": [
+                  "column",
+                  "label"
+                ],
+                "additionalProperties": false
+              },
+              "minItems": 1,
+              "uniqueItems": true
+            },
+            "annotations": {
+              "maxItems": 0
+            },
+            "transform": {
+              "enum": [
+                "none"
+              ]
+            }
+          },
+          "not": {
+            "anyOf": [
+              {
+                "required": [
+                  "bin_count"
+                ]
+              },
+              {
+                "required": [
+                  "bin_edges"
+                ]
+              },
+              {
+                "required": [
+                  "category_order"
+                ]
+              },
+              {
+                "required": [
+                  "fill"
+                ]
+              },
+              {
+                "required": [
+                  "metrics"
+                ]
+              },
+              {
+                "required": [
+                  "series"
+                ]
+              },
+              {
+                "required": [
+                  "sort"
+                ]
+              },
+              {
+                "required": [
+                  "x"
+                ]
+              },
+              {
+                "required": [
+                  "y"
+                ]
+              },
+              {
+                "required": [
+                  "y_scale"
+                ]
+              },
+              {
+                "required": [
+                  "z"
+                ]
+              }
+            ]
+          }
+        }
+      }
+    ]
+  }
+}

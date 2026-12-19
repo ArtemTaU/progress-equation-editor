@@ -1,0 +1,253 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "research_package",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[LRGPI](?!000)[0-9]{3}$"
+    },
+    "title": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "type": {
+      "enum": [
+        "literature_review",
+        "research",
+        "general",
+        "programming",
+        "information"
+      ]
+    },
+    "research_version": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "research_ref": {
+      "type": "string",
+      "pattern": "\\S"
+    },
+    "topics": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9]*(?:_[a-z0-9]+)*$"
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "status": {
+      "enum": [
+        "approved"
+      ]
+    }
+  },
+  "required": [
+    "id",
+    "title",
+    "type",
+    "research_version",
+    "research_ref",
+    "topics",
+    "status"
+  ],
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "id": {
+            "pattern": "^L"
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
+      "then": {
+        "properties": {
+          "type": {
+            "enum": [
+              "literature_review"
+            ]
+          }
+        },
+        "required": [
+          "type"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "id": {
+            "pattern": "^R"
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
+      "then": {
+        "properties": {
+          "type": {
+            "enum": [
+              "research"
+            ]
+          }
+        },
+        "required": [
+          "type"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "id": {
+            "pattern": "^G"
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
+      "then": {
+        "properties": {
+          "type": {
+            "enum": [
+              "general"
+            ]
+          }
+        },
+        "required": [
+          "type"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "id": {
+            "pattern": "^P"
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
+      "then": {
+        "properties": {
+          "type": {
+            "enum": [
+              "programming"
+            ]
+          }
+        },
+        "required": [
+          "type"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "id": {
+            "pattern": "^I"
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
+      "then": {
+        "properties": {
+          "type": {
+            "enum": [
+              "information"
+            ]
+          }
+        },
+        "required": [
+          "type"
+        ]
+      }
+    }
+  ],
+  "$defs": {
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^F[0-9]{2,}$"
+          },
+          "claim": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^S[0-9]{2,}$"
+            },
+            "minItems": 1,
+            "uniqueItems": true
+          },
+          "data": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^(?![./](/|$))(?!/)(?!.*(?:^|/)\\.{1,2}(?:/|$))(?!.*//)(?!.*[/]$)[^\\\\:\\x00-\\x1f]+$"
+          },
+          "limitation": {
+            "type": "string",
+            "pattern": "\\S"
+          }
+        },
+        "required": [
+          "id",
+          "claim",
+          "sources"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^S[0-9]{2,}$"
+          },
+          "citation": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "url": {
+            "type": "string",
+            "format": "uri",
+            "pattern": "^https?://.+"
+          },
+          "locator": {
+            "type": "string",
+            "pattern": "\\S"
+          }
+        },
+        "required": [
+          "id",
+          "citation",
+          "url"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1
+    }
+  }
+}
