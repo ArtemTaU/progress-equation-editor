@@ -1,5 +1,11 @@
 # Protected standards changelog
 
+## 2026-12-20
+
+- Visual identity v1.7 lets the article plan specify a topic-specific cover
+  background or use the author's brief. The shared layout drops the fixed
+  turquoise trace and composes the approved artwork directly.
+
 ## 2026-12-19
 
 - Chart theme v1.1 adds the “The Progress Equation” footer mark to every

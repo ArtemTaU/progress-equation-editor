@@ -1,52 +1,58 @@
-# Обложки v1.6 · медный акцент, фоновая линия и разделители
+# Cover Design v1.6 · Copper Accents, a Decorative Trace, and Dividers
 
-Дата предложения — 2026-12-19. Автор поручил собрать итоговый шаблон и
-промпт, добавить их в проект и зафиксировать изменения.
+Proposed on 2026-12-19. The author requested the final cover template and
+prompt be added to the project and recorded.
+
+> Gather everything we discussed for the final version, describe the template,
+> write a prompt for it, add it to the project, and record the changes.
+
+Original author direction:
 
 > Собери все, что мы обсудили при подготовке финального варианта и сделай описание шаблона и подходящий промпт для него, добавь его в проект и зафиксируй изменения
 
-Фоновая линия на промообложках добавляет глубину сцене и поддерживает
-главный объект. Линия рисуется вручную как бирюзовый контур `#2DD4BF`
-без данных, осей, чисел, легенды и подписи источника. Медный `#C8855B`
-взят из плашки номера в референсе Railway Mania. Он используется для
-идентификатора статьи, трёх иконок и разделительной черты. Тип статьи
-остаётся нейтрального цвета.
+A hand-drawn turquoise `#2DD4BF` trace adds depth behind the subject.
+It has no data, axes, numbers, legend, or source line. The copper
+`#C8855B` sampled from the Railway Mania ID badge is used for the article
+ID, the three icons, and the short rule. The publication type uses a
+neutral color.
 
-Тонкая горизонтальная линия продолжает RESEARCH AND ANALYTICS до
-правого края текстовой колонки. Две тонкие вертикальные линии
-разделяют три блока иконок с подписями. На холсте 1920 × 1080 от
-центра каждого вертикального разделителя отведено по 36 px слева и
-справа без иконок и подписей. Над медной чертой оставлено 48 px,
-под ней 46 px. Под каждой иконкой
-предусмотрен отступ до подписи, под всем рядом — дополнительное
-свободное поле перед нижней безопасной границей.
+A thin horizontal rule extends RESEARCH AND ANALYTICS to the right edge
+of the text column. Two thin vertical rules separate the three callouts.
+On the 1920 × 1080 canvas, leave 36 px clear on each side of the center of
+each vertical rule. Leave 48 px above and 46 px below the copper rule.
+Leave room between each icon and its caption and reserve clear space
+below the full row before the lower safe boundary.
 
-## Защищённые файлы
+## Protected Files
 
-- `standards/visual_identity.yaml` — требования к слою, палитре,
-  разделителям и свободным полям, версия 1.6.
-- `standards/CHANGELOG.md` — запись о визуальном стандарте 1.6.
-- `templates/cover_prompt.md` — описание композиции, поля, экспорт
-  и универсальный промпт для новых обложек.
-- `templates/cover_template.svg` — фоновая линия, медные акценты и разделители.
-- `.agents/skills/cover-designer/SKILL.md` — инструкция по сборке обложки.
+- `standards/visual_identity.yaml` describes the decorative layer, palette,
+  dividers, and clear spaces for v1.6.
+- `standards/CHANGELOG.md` records visual identity v1.6.
+- `templates/cover_prompt.md` describes the layout, spacing, export, and
+  reusable prompt.
+- `templates/cover_template.svg` defines the decorative trace, copper
+  accents, and dividers.
+- `.agents/skills/cover-designer/SKILL.md` explains how to compose a cover.
 
-## Сопутствующие файлы
+## Supporting Files
 
-- `src/progress_equation_editor/covers/compose.py` — отрисовка линии
-  за главным объектом, разделителей и отступов от фактических границ
-  текста. При использовании нового шаблона сборщик отклоняет входной
-  график с данными.
-- `README.md` — описание оформления в инструкции по сборке.
-- `tests/test_demo.py` — проверка медной плашки, фоновой линии и сборки
-  с утверждённым фоновым изображением.
+- `src/progress_equation_editor/covers/compose.py` draws the decorative
+  trace, dividers, and spacing relative to the rendered text. The new
+  template rejects data charts as cover inputs.
+- `README.md` points operators to the cover instructions.
+- `tests/test_demo.py` checks the copper badge, decorative trace, and
+  composition with an approved background image.
 
-## Влияние
+## Impact
 
-Правка относится к обложкам и их предпросмотрам. Данные и фигуры внутри
-статьи продолжают следовать действующим требованиям к исследовательским
-графикам. После принятия новой версии затронутые черновики проходят
-действующий порядок повторного согласования. Утверждённые версии
-публикаций защищены действующей политикой.
+The change applies to covers and previews. The article body and its
+research figures follow their own standards. Affected drafts follow the
+existing reapproval process. Approved publication versions are protected
+by the existing policy.
 
-Точный diff — [2026-12-19-cover-decorative-trace.patch](2026-12-19-cover-decorative-trace.patch).
+The [original implementation diff](2026-12-19-cover-decorative-trace.patch)
+is preserved as a historical record. The author's subsequent project-wide
+American English direction applies to the cover template documentation.
+The translation changes the description and headings in
+`templates/cover_prompt.md` and preserves the approved design and prompt.
+Compare against commit `9a76a0d` for the translation diff.

@@ -3,10 +3,6 @@
   <rect id="background" width="1920" height="1080" fill="#101A29"/>
   <!-- Optional photographic setting, fading toward the text column. -->
   <rect id="scene-artwork" x="0" y="0" width="1920" height="1080" fill="none"/>
-  <!-- Decorative graphic behind the foreground subject. The coordinates are illustrative. -->
-  <polyline id="decorative-trace" fill="none" stroke="#2DD4BF" stroke-opacity="0.6"
-            stroke-width="4" stroke-linecap="round" stroke-linejoin="round"
-            points="1030,629 1090,614 1139,619 1190,582 1237,575 1286,530 1317,538 1355,503 1397,482 1437,432 1460,438 1493,397 1521,381 1550,341 1580,361 1616,301 1647,310 1680,252 1704,263 1736,210 1756,246 1779,275 1800,311 1827,298 1854,339 1884,370 1919,385"/>
   <rect id="artwork" x="820" y="115" width="1100" height="965" fill="none"/>
   <rect id="layered-foreground" x="760" y="345" width="1160" height="735" fill="none"/>
   <g fill="#F1F5F9" font-family="Inter, DejaVu Sans" transform="translate(86 53)">

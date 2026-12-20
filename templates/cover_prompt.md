@@ -1,29 +1,29 @@
-# Шаблон обложки The Progress Equation
+# The Progress Equation Cover Template
 
-Основа для обложек всех типов публикаций — [Railway Mania](../assets/references/railway_mania_cover_reference.jpg). Из референса берём композицию, контраст и характер освещения. Номер, тип и текст берём из текущего плана публикации. Шаблон применяется к обложкам и промоматериалам. Для основного текста и исследовательских графиков действуют их собственные стандарты.
+Use [Railway Mania](../assets/references/railway_mania_cover_reference.jpg) as the visual reference for every publication type. Carry over the composition, contrast, and lighting. Take the article ID, type, and copy from the current publication plan. The template applies to covers and promotional artwork. The article body and research figures follow their own standards.
 
-## Композиция
+## Composition
 
-| Зона | Содержание и оформление |
+| Area | Content and treatment |
 | --- | --- |
-| Верхний левый угол | `THE PROGRESS EQUATION`, ниже `RESEARCH AND ANALYTICS`. Тонкая приглушённая линия продолжает вторую строку до правой границы текстовой колонки. |
-| Верхний правый угол | Номер статьи на медной плашке `#C8855B`. Рядом — тип публикации нейтральным цветом. |
-| Левая колонка | Крупный заголовок, подзаголовок с ракурсом статьи, затем лид в 3–4 строки. Лид кратко объясняет предмет статьи и даёт читателю причину открыть её. |
-| Под лидом | Короткая медная черта, затем три блока с медными иконками и короткими подписями. Подписи передают ключевые тезисы, вопросы статьи или задачи, которые она решает. Две тонкие вертикальные линии визуально разделяют блоки. |
-| Правая часть | Крупный объект исследования на переднем плане. Техническая или документальная фотографика с правдоподобным светом и фактурами. Для статьи о программировании можно использовать читаемую схему реальных папок или компонентов. |
-| Позади объекта | Ненавязчивая бирюзовая кривая `#2DD4BF` добавляет глубину единой сцене. Это декоративный штрих без данных, осей, делений, значений, легенды, подписей и источника. |
+| Upper left | Set `THE PROGRESS EQUATION` above `RESEARCH AND ANALYTICS`. Continue the second line with a thin muted rule to the right edge of the text column. |
+| Upper right | Place the article ID on a copper `#C8855B` badge, followed by the publication type in neutral lettering. |
+| Left column | Set the title in large type, followed by a subtitle that names the angle and a lead in three to four lines. The lead introduces the subject and gives readers a reason to open the article. |
+| Below the lead | Place a short copper rule above three callouts with copper icons and short captions. Use the captions for key points, questions the article addresses, or problems it examines. Separate the three callouts with two thin vertical rules. |
+| Right side | Feature a large foreground subject. Use technical or documentary photography with plausible lighting and textures. A programming article can feature a readable diagram of real project folders or components. |
+| Behind the subject | Use the background approved in the article plan. The architect proposes a setting, texture, or plain backdrop tailored to the topic. Use the author's background brief when provided. |
 
-Базовый фон — глубокий тёмно-синий `#101A29`. Медный акцент связывает номер, иконки и короткую черту. Бирюзовый используется в фоновой линии и отдельных деталях света. Тонкие структурные линии приглушены. Левая колонка остаётся тёмной и контрастной.
+Use deep navy `#101A29` as the base. Copper ties together the ID badge, icons, and short rule. Keep structural rules muted and the left column dark for high-contrast type.
 
-## Свободные поля и экспорт
+## Spacing and Export
 
-На рабочем холсте 1920 × 1080 от центра каждого вертикального разделителя отводится по 36 px слева и справа. Между лидом и медной чертой оставляем 48 px, между чертой и иконками — 46 px. Под каждой иконкой оставляем 22 px до подписи. Под всей строкой иконок с подписями резервируем ещё 32 px перед нижней безопасной границей. Высота иконки — минимум 8% холста, то есть 87 px при высоте 1080 px.
+On the 1920 × 1080 canvas, leave 36 px clear on each side of the center of each vertical separator. Leave 48 px between the lead and the copper rule and 46 px between the rule and the icons. Leave 22 px between each icon and its caption. Reserve an additional 32 px below the callout row before the lower safe boundary. Each icon is at least 8% of canvas height, or 87 px on a 1080 px canvas.
 
-Итоговый файл — JPEG в sRGB, формат 16:9, целевой размер 1920 × 1080, минимум 1280 × 720, до 1 000 000 байт включительно. Перед передачей проверяем, что заголовок и тезисы различимы на телефоне без увеличения. См. [визуальный стандарт](../standards/visual_identity.yaml) и [SVG-макет](cover_template.svg).
+Export an sRGB JPEG in 16:9 at a target size of 1920 × 1080, a minimum of 1280 × 720, and no more than 1,000,000 bytes. Check that the title and callouts are readable on a phone without zooming. See the [visual standard](../standards/visual_identity.yaml) and [SVG layout](cover_template.svg).
 
-## Универсальный промпт
+## Reusable Prompt
 
-Подставь значения из согласованного плана, приложи референс Railway Mania и передай промпт агенту подготовки обложек.
+Fill in the approved publication plan details, attach the Railway Mania reference, and give the prompt to the cover designer.
 
 ```text
 Create a 16:9 editorial cover for The Progress Equation. Use the attached
@@ -38,7 +38,8 @@ Three callouts and their icon concepts:
 1. {{POINT_1}} / {{ICON_1}}
 2. {{POINT_2}} / {{ICON_2}}
 3. {{POINT_3}} / {{ICON_3}}
-Foreground subject and setting: {{SUBJECT_AND_SETTING}}
+Foreground subject: {{FOREGROUND_SUBJECT}}
+Background setting, texture, or plain backdrop: {{BACKGROUND_BRIEF}}
 
 Build one continuous scene. Keep the left side dark and quiet for type. In the
 right and lower half, place a large, immediately recognizable subject. Use
@@ -47,10 +48,9 @@ controlled lighting. For a programming piece, a readable diagram of real
 project folders or components can be the subject. Keep meaningful details
 within the safe area.
 
-Use deep navy (#101A29) as the base. Behind the subject, add a restrained
-turquoise (#2DD4BF) graph-like trace for visual depth. Omit real data, axes,
-ticks, values, labels, legends and source lines. Keep the trace behind the
-subject and clear of the text. Use turquoise sparingly in the scene lighting.
+Use deep navy (#101A29) as the base. Render the background described in the
+brief behind the subject. Let it fade into the text column. Leave the left
+side quiet enough for high-contrast type. Omit graph overlays.
 
 Place THE PROGRESS EQUATION and RESEARCH AND ANALYTICS at top left. Continue
 the second line with a thin muted horizontal rule to the right edge of the
@@ -66,8 +66,8 @@ centers for background only. Reserve another 32 px below the callout row
 before the lower safe margin.
 
 For generated artwork, prepare a text-free setting and, where useful, a
-separate transparent foreground. Compose the decorative trace, exact text,
-badge, icons and rules programmatically with the project template. Check
+separate transparent foreground. Compose the exact text, badge, icons,
+and rules programmatically with the project template. Check
 the title, callouts, cropping and contrast at phone preview size. Deliver an
 sRGB JPEG in 16:9 at 1920 × 1080 where possible, at least 1280 × 720, no
 larger than 1,000,000 bytes.

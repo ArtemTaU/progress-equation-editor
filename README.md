@@ -3,6 +3,10 @@
 A local editorial workspace for approved Research Packages. One Codex operator
 uses six explicit skills, local renderers and a file-based state machine.
 
+Use American English in project files, including documentation, templates,
+prompts, code comments, tests, and editorial materials. Preserve verbatim source
+quotations and approval records in their original language.
+
 ```mermaid
 flowchart TD
     R[Approved Research Package] --> I[Validate and import]
