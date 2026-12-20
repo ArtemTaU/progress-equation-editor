@@ -99,7 +99,7 @@ def write_plan(draft, specs=()):
         "layout": "railway_mania",
         "title": "Railway Mania",
         "subtitle": NOTICE,
-        "description": "Programmatic illustration for the test package.\nThe observed values are synthetic.",
+        "description": "Programmatic illustration for the test package.\nThe observed values are synthetic.\nThis cover exercises the editorial workflow.",
         "callouts": ["Programmatic artwork", "Synthetic dataset", "Offline demonstration"],
         "alt_text": "Synthetic programmatic illustration of a steam locomotive on a viaduct.",
         "origin": "programmatic",

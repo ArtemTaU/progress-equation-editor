@@ -14,9 +14,10 @@ from conftest import (
 from progress_equation_editor.charts.data import histogram, series
 from progress_equation_editor.charts.render import build_figure
 from progress_equation_editor.cli import main
+from progress_equation_editor.covers.compose import approved_cover_copy
 from progress_equation_editor.pipeline import Publication, init_publication
 from progress_equation_editor.validation.contracts import validate_input
-from progress_equation_editor.validation.files import EditorialError, file_tree, hash_paths, read_json
+from progress_equation_editor.validation.files import EditorialError, file_sha256, file_tree, hash_paths, read_json
 from progress_equation_editor.validation.images import MAX_IMAGE_BYTES, inspect_file
 from progress_equation_editor.validation import publication as checks
 
@@ -132,8 +133,36 @@ def test_t10_local_cover_and_preserved_artwork(repo, artwork):
     assert path.stat().st_size <= MAX_IMAGE_BYTES
     with Image.open(path) as rendered:
         assert rendered.getpixel((4, 4)) == pytest.approx((16, 26, 41), abs=3)
-        assert any(red > 220 and 110 < green < 200 and blue < 60
+        assert any(red > 185 and 120 < green < 145 and 75 < blue < 105
                    for red, green, blue in rendered.crop((1360, 49, 1833, 105)).get_flattened_data())
+
+
+def test_cover_scene_uses_the_approved_background(repo, artwork):
+    draft = open_draft(repo)
+    write_plan(draft)
+    scene = repo / "work" / "scene.png"
+    Image.new("RGB", (1920, 1080), (67, 52, 75)).save(scene)
+    plan = draft.folder / "article_plan.md"
+    contents = plan.read_text()
+    start = contents.index("```cover\n") + len("```cover\n")
+    stop = contents.index("\n```", start)
+    copy = approved_cover_copy(contents, draft.id)
+    copy["scene_artwork"] = {"credit": "Synthetic scene fixture", "sha256": file_sha256(scene)}
+    plan.write_text(contents[:start] + json.dumps(copy) + contents[stop:])
+    draft.validate_plan()
+    write_approval(draft, "plan")
+    with pytest.raises(EditorialError, match="included in the approved cover plan"):
+        draft.compose_cover(artwork)
+    with pytest.raises(EditorialError, match="does not accept background data charts"):
+        draft.compose_cover(artwork, background_chart=scene, scene_artwork=scene)
+    draft.validate_plan()
+    write_approval(draft, "plan")
+    result = draft.compose_cover(artwork, scene_artwork=scene)
+    assert result["status"] == "ASSETS_READY"
+    assert "Synthetic scene fixture" in result["artifacts"][0]["attribution"]
+    with Image.open(draft.folder / "cover.jpg") as rendered:
+        assert rendered.getpixel((1736, 210)) == pytest.approx((48, 42, 62), abs=4)
+        assert rendered.getpixel((1736, 210)) == pytest.approx(rendered.getpixel((1736, 230)), abs=3)
 
 
 @pytest.mark.parametrize("kind", ["revision", "missing_gate", "not_verified", "placeholder_source"])
