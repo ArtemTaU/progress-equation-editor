@@ -13,7 +13,11 @@ Use the current approved plan, Research Package, and inspected assets.
 1. Draft `article.md` in American English. Preserve the context, numerical
    basis, evidence strength and limits of each claim. Use reader-facing
    citations and place each approved figure with its exact caption, number and
-   alt text. Link images and interactive figures via relative paths.
+   alt text. Place each approved standalone image in `images/fig_NN.<ext>`
+   and put `Figure N. Approved title` immediately after its Markdown image.
+   Use the approved title or more descriptive alternative text. The HTML
+   export uses the title when the Markdown alternative text is empty. Link
+   images and interactive figures via relative paths.
 2. Record each substantial claim in `claim_map.json` with its unique `id`,
    exact `quote`, `finding_ids` and `source_ids`. Verified, in-scope,
    source-only context may have an empty finding list.

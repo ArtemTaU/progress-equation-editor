@@ -1,4 +1,4 @@
-# Editorial policy v1.1
+# Editorial policy v1.2
 
 Research owns literature search, data collection, analysis, modeling and
 findings. Editorial receives only the approved Research Package and preserves
@@ -39,5 +39,9 @@ Use the type template for the plan. Include publication identity, central
 question, audience, defensible thesis, sections with finding IDs, graphic
 purposes, cover concept, limitations and open questions. Explain any missing
 blocks and get the plan approved before production. A publication may omit
-charts when the author agrees. The author approves the final current package
-separately. V1 prepares materials for manual publication.
+charts when the author agrees. A plan may also include standalone images such
+as diagrams, photographs, or illustrations. Each image needs a figure number
+and a title. Charts and images share one figure numbering sequence. The
+approved image title can serve as its alternative text. Include finished image
+files in review and in the final package. The author approves the final current
+package separately. V1 prepares materials for manual publication.

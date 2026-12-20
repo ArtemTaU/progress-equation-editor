@@ -1,0 +1,647 @@
+diff --git a/.agents/skills/article-architect/SKILL.md b/.agents/skills/article-architect/SKILL.md
+index a959a52..e967cbd 100644
+--- a/.agents/skills/article-architect/SKILL.md
++++ b/.agents/skills/article-architect/SKILL.md
+@@ -12,14 +12,17 @@ Use only the validated package and its linked evidence.
+ 
+ 1. Run `validate-input` and import once. Check the current publication state.
+ 2. Write `article_plan.md` using the type template. Map each substantive
+-   section and any figure to findings. For historical cases account for all
++   section and any evidence-bearing figure to findings. For historical cases account for all
+    methodology blocks. Record the central question, audience, defensible thesis,
+    cover concept, limitations, open questions and explained omissions. In
+    the Cover concept, describe the foreground subject and propose a
+    topic-specific background for approval. Use the author's background
+    brief when provided. A setting, texture, or plain backdrop is valid.
+ 3. Write `chart_specs.json` in publication order using only approved local data.
+-   Use an empty array when the plan proposes no figures. Describe a cover with
++   Use an empty array when the plan proposes no charts. List standalone images
++   in an optional fenced `images` JSON array within the plan. Give each image
++   a `number` and a `title`. Use distinct figure numbers across charts and
++   images. Describe a cover with
+    one fenced `cover` JSON block containing `layout`, `title`, `subtitle`,
+    `description`, `callouts`, `alt_text`, `origin` and `attribution` when needed.
+    Use `railway_mania` for L001 and propose an explicit composition for every
+diff --git a/.agents/skills/article-writer/SKILL.md b/.agents/skills/article-writer/SKILL.md
+index 53133d6..88a0adf 100644
+--- a/.agents/skills/article-writer/SKILL.md
++++ b/.agents/skills/article-writer/SKILL.md
+@@ -13,7 +13,11 @@ Use the current approved plan, Research Package, and inspected assets.
+ 1. Draft `article.md` in American English. Preserve the context, numerical
+    basis, evidence strength and limits of each claim. Use reader-facing
+    citations and place each approved figure with its exact caption, number and
+-   alt text. Link images and interactive figures via relative paths.
++   alt text. Place each approved standalone image in `images/fig_NN.<ext>`
++   and put `Figure N. Approved title` immediately after its Markdown image.
++   Use the approved title or more descriptive alternative text. The HTML
++   export uses the title when the Markdown alternative text is empty. Link
++   images and interactive figures via relative paths.
+ 2. Record each substantial claim in `claim_map.json` with its unique `id`,
+    exact `quote`, `finding_ids` and `source_ids`. Verified, in-scope,
+    source-only context may have an empty finding list.
+diff --git a/README.md b/README.md
+index 4312717..3a98847 100644
+--- a/README.md
++++ b/README.md
+@@ -81,6 +81,33 @@ author can run `progress-editor finalize-publication L001`. For an approved
+ edition use `init-publication input/L001 --version 2` to start the next draft.
+ An approved status is eligibility for manual publication by the author.
+ 
++### Standalone article images
++
++For diagrams, photographs, and other finished illustrations, include an
++optional `images` block in `article_plan.md` before plan approval. Use distinct
++figure numbers across images and charts.
++
++````markdown
++```images
++[{"number": 1, "title": "Editorial workflow"}]
++```
++````
++
++Place the approved image in the edition folder as `images/fig_01.png`. The
++image can also be JPEG, WebP, GIF, AVIF, or SVG. Use one file per number. The
++project's usual image checks and 1,000,000-byte limit apply.
++
++```markdown
++![Steps from planning through manual publication](images/fig_01.png)
++
++*Figure 1. Editorial workflow*
++```
++
++Place the numbered title immediately below the image. With empty Markdown
++alternative text, the HTML exporter uses the planned title. `export-html`
++checks the placement and includes the images in the review hash. Final
++validation includes the images in the publication package.
++
+ Review [protection policy](standards/protection_policy.md) before protected edits.
+ Resolve policy changes via a dated proposal and author review. Work from a
+ dedicated branch. Local guard installation and GitHub branch rules require
+diff --git a/schemas/image_spec.json b/schemas/image_spec.json
+new file mode 100644
+index 0000000..ef2353d
+--- /dev/null
++++ b/schemas/image_spec.json
+@@ -0,0 +1,20 @@
++{
++  "$schema": "https://json-schema.org/draft/2020-12/schema",
++  "title": "image_spec",
++  "type": "array",
++  "items": {
++    "type": "object",
++    "properties": {
++      "number": {
++        "type": "integer",
++        "minimum": 1
++      },
++      "title": {
++        "type": "string",
++        "pattern": "^\\S[^\\r\\n]*$"
++      }
++    },
++    "required": ["number", "title"],
++    "additionalProperties": false
++  }
++}
+diff --git a/schemas/publication_package.json b/schemas/publication_package.json
+index 4473f77..4f72498 100644
+--- a/schemas/publication_package.json
++++ b/schemas/publication_package.json
+@@ -153,7 +153,8 @@
+               "programmatic",
+               "ai_generated",
+               "licensed",
+-              "author_provided"
++              "author_provided",
++              "editorial"
+             ]
+           },
+           "attribution": {
+diff --git a/src/progress_equation_editor/export/markdown.py b/src/progress_equation_editor/export/markdown.py
+index d687b3e..9e08b1e 100644
+--- a/src/progress_equation_editor/export/markdown.py
++++ b/src/progress_equation_editor/export/markdown.py
+@@ -8,6 +8,7 @@ from pathlib import Path
+ from urllib.parse import unquote, urlsplit
+ 
+ from markdown_it import MarkdownIt
++from markdown_it.token import Token
+ 
+ from ..validation.contracts import web_url
+ from ..validation.files import EditorialError, contained_path, read_text
+@@ -19,6 +20,7 @@ MARKDOWN = MarkdownIt("commonmark", {"html": False}).enable("table")
+ class FigureLink:
+     path: str
+     alt: str
++    caption: str = ""
+ 
+ 
+ def _link(folder: Path, url: str, *, image: bool) -> str:
+@@ -38,20 +40,40 @@ def _link(folder: Path, url: str, *, image: bool) -> str:
+     return relative
+ 
+ 
+-def render_article(folder: Path) -> tuple[bytes, list[FigureLink]]:
++def _image_caption(tokens: list[Token], index: int, position: int) -> str:
++    children = tokens[index].children or []
++    trailing = children[position + 1:]
++    if trailing and trailing[0].type in {"softbreak", "hardbreak"}:
++        caption = trailing[1:]
++    elif not trailing and [token.type for token in tokens[index + 1:index + 5]] == [
++        "paragraph_close", "paragraph_open", "inline", "paragraph_close",
++    ]:
++        caption = tokens[index + 3].children or []
++    else:
++        return ""
++    return MARKDOWN.renderer.renderInlineAsText(caption, MARKDOWN.options, {}).strip()
++
++
++def render_article(folder: Path, *, image_titles: dict[str, str] | None = None) -> tuple[bytes, list[FigureLink]]:
+     text = read_text(folder / "article.md")
+     if not text.strip():
+         raise EditorialError("article.md is empty")
+     tokens = MARKDOWN.parse(text)
+     figures = []
+-    for token in tokens:
+-        for child in token.children or []:
++    image_titles = image_titles or {}
++    for index, token in enumerate(tokens):
++        for position, child in enumerate(token.children or []):
+             if child.type == "image":
+                 source = _link(folder, child.attrGet("src"), image=True)
+                 alt = MARKDOWN.renderer.renderInlineAsText(child.children or [], MARKDOWN.options, {})
++                title = image_titles.get(source)
++                if title is not None and not alt.strip():
++                    alt = title
++                    child.children = [Token("text", "", 0, content=title)]
+                 if not alt.strip():
+                     raise EditorialError("Every article image needs alt text")
+-                figures.append(FigureLink(source, alt))
++                caption = _image_caption(tokens, index, position) if title is not None else ""
++                figures.append(FigureLink(source, alt, caption))
+             elif child.type == "link_open":
+                 _link(folder, child.attrGet("href"), image=False)
+     heading = next(
+diff --git a/src/progress_equation_editor/pipeline.py b/src/progress_equation_editor/pipeline.py
+index 12808ea..9141637 100644
+--- a/src/progress_equation_editor/pipeline.py
++++ b/src/progress_equation_editor/pipeline.py
+@@ -231,14 +231,15 @@ class Publication:
+             cover = approved_cover_copy(plan, self.id)
+             specs = validate_chart_specs(self.root, read_json(selected["chart_specs.json"]), research)
+             cover_asset_metadata(cover, specs)
++            illustrations = checks.planned_images(self.root, plan, specs)
+         except EditorialError as exc:
+             self._block(str(exc))
+             raise
+-        return specs, cover, digest
++        return specs, cover, illustrations, digest
+ 
+     def validate_plan(self):
+         research = self._context()
+-        specs, cover, digest = self._plan(research)
++        _, _, _, digest = self._plan(research)
+         self.manifest["plan_hash"] = digest
+         if checks.approval_matches(self.manifest, "plan", digest):
+             if self.manifest["status"] in {"IMPORTED", "PLAN_DRAFT", "BLOCKED"}:
+@@ -252,7 +253,7 @@ class Publication:
+ 
+     def _approved_plan(self):
+         research = self._context()
+-        specs, cover, digest = self._plan(research)
++        specs, cover, illustrations, digest = self._plan(research)
+         if self.manifest["plan_hash"] != digest or not checks.approval_matches(self.manifest, "plan", digest):
+             self._reset(plan=True)
+             self.manifest["plan_hash"] = digest
+@@ -260,7 +261,7 @@ class Publication:
+             raise EditorialError("The current plan requires actual author approval")
+         if self.manifest["status"] in {"PLAN_DRAFT", "IMPORTED"}:
+             self._set_status("PLAN_APPROVED")
+-        return research, specs, cover
++        return research, specs, cover, illustrations
+ 
+     def _record_files(self, new_files: dict, *, replace_charts=False):
+         retained = [
+@@ -273,10 +274,10 @@ class Publication:
+                              "size_bytes": path.stat().st_size, **image_metadata})
+         self.manifest["artifacts"] = sorted(retained, key=lambda item: item["path"])
+ 
+-    def _finish_assets(self, specs, cover):
++    def _finish_assets(self, specs, cover, illustrations):
+         self._reset(review=True)
+         try:
+-            checks.verify_assets(file_tree(self.folder), specs, self.manifest, cover)
++            checks.verify_assets(file_tree(self.folder), specs, self.manifest, cover, illustrations)
+         except EditorialError:
+             self._set_status("PLAN_APPROVED")
+         else:
+@@ -284,7 +285,7 @@ class Publication:
+         return self.manifest
+ 
+     def render_charts(self):
+-        research, specs, cover = self._approved_plan()
++        research, specs, cover, illustrations = self._approved_plan()
+         target = self.folder / "charts"
+         if target.exists() and not target.is_dir():
+             raise EditorialError("charts must be a directory")
+@@ -304,7 +305,7 @@ class Publication:
+                              "alt_text": spec["alt_text"], "origin": "programmatic"} if info else {}
+                         )
+                         (staging / name).write_bytes(payload)
+-                _, current_specs, _ = self._approved_plan()
++                _, current_specs, _, _ = self._approved_plan()
+                 if current_specs != specs:
+                     raise EditorialError("Chart specs changed while rendering")
+                 if target.exists():
+@@ -322,12 +323,12 @@ class Publication:
+                 self._block(str(exc))
+             raise
+         self._record_files(files, replace_charts=True)
+-        return self._finish_assets(specs, cover)
++        return self._finish_assets(specs, cover, illustrations)
+ 
+     def compose_cover(
+         self, artwork: Path, *, background_chart: Path | None = None, scene_artwork: Path | None = None,
+     ):
+-        _, specs, copy = self._approved_plan()
++        _, specs, copy, illustrations = self._approved_plan()
+         if (self.folder / "cover.png").exists():
+             raise EditorialError("Remove the draft cover.png before composing a replacement JPEG")
+         try:
+@@ -335,7 +336,7 @@ class Publication:
+             content = compose_cover(self.root, self.manifest, copy, artwork,
+                                     background_chart=background_chart, scene_artwork=scene_artwork)
+             info = inspect_bytes(content, "cover.jpg")
+-            _, _, current_copy = self._approved_plan()
++            _, _, current_copy, _ = self._approved_plan()
+             if current_copy != copy:
+                 raise EditorialError("Cover copy changed while composing")
+         except EditorialError as exc:
+@@ -345,13 +346,13 @@ class Publication:
+             raise
+         write_bytes(self.folder / "cover.jpg", content)
+         self._record_files({"cover.jpg": {"width": info.width, "height": info.height, **metadata}})
+-        return self._finish_assets(specs, copy)
++        return self._finish_assets(specs, copy, illustrations)
+ 
+     def _article_inputs(self):
+-        research, specs, cover = self._approved_plan()
++        research, specs, cover, illustrations = self._approved_plan()
+         tree = file_tree(self.folder)
+         try:
+-            images = checks.verify_assets(tree, specs, self.manifest, cover)
++            images = checks.verify_assets(tree, specs, self.manifest, cover, illustrations)
+         except EditorialError as exc:
+             self._reset(review=True)
+             self._block(str(exc))
+@@ -359,17 +360,17 @@ class Publication:
+         return research, specs, cover, tree, images
+ 
+     def export_html(self):
+-        research, specs, cover, tree, _ = self._article_inputs()
++        research, specs, cover, tree, images = self._article_inputs()
+         if not MUTABLE_ARTICLE_FILES <= tree.keys():
+             raise EditorialError("Complete article.md, claim_map.json and references.md before export")
+-        content, _ = render_article(self.folder)
++        content, _ = render_article(self.folder, image_titles=checks.image_titles(images))
+         old = tree.get("article.html")
+         if old is None or old.read_bytes() != content:
+             write_bytes(self.folder / "article.html", content)
+             self._reset(review=True)
+             self._set_status("ARTICLE_DRAFT")
+         tree = file_tree(self.folder)
+-        digest = checks.verify_article(self.root, self.folder, tree, specs, research, cover)
++        digest = checks.verify_article(self.root, self.folder, tree, specs, research, cover, images)
+         if self.manifest["reviewed_content_hash"] != digest:
+             self._reset(review=True)
+             self._set_status("ARTICLE_DRAFT")
+@@ -380,7 +381,7 @@ class Publication:
+         if not checks.REVIEW_FILES <= tree.keys():
+             raise EditorialError("Complete article files before review")
+         try:
+-            digest = checks.verify_article(self.root, self.folder, tree, specs, research, cover)
++            digest = checks.verify_article(self.root, self.folder, tree, specs, research, cover, images)
+             if "quality_report.json" not in tree:
+                 raise EditorialError("quality_report.json is required")
+             report = checks.read_review(self.root, tree, digest)
+@@ -492,14 +493,14 @@ class Publication:
+             try:
+                 research = self._context()
+                 if self.manifest["plan_hash"]:
+-                    specs, cover, digest = self._plan(research)
++                    specs, cover, illustrations, digest = self._plan(research)
+                     phase = self.manifest["status"]
+                     if phase in STAGE_ORDER[2:] and not checks.approval_matches(self.manifest, "plan", digest):
+                         self._reset(plan=True)
+                         self.manifest["plan_hash"] = digest
+                         self._set_status("PLAN_DRAFT")
+                     elif phase in STAGE_ORDER[3:]:
+-                        self._refresh_produced_status(specs, cover)
++                        self._refresh_produced_status(specs, cover, illustrations)
+             except EditorialError as exc:
+                 if self.manifest["status"] not in {"BLOCKED", "PLAN_DRAFT"}:
+                     self._reset(review=True)
+@@ -512,10 +513,10 @@ class Publication:
+             **{name: self.manifest[name] for name in ("plan_hash", "reviewed_content_hash", "package_hash")},
+         }
+ 
+-    def _refresh_produced_status(self, specs, cover):
++    def _refresh_produced_status(self, specs, cover, illustrations):
+         tree = file_tree(self.folder)
+         try:
+-            checks.verify_assets(tree, specs, self.manifest, cover)
++            checks.verify_assets(tree, specs, self.manifest, cover, illustrations)
+         except EditorialError:
+             self._reset(review=True)
+             self._set_status("PLAN_APPROVED")
+diff --git a/src/progress_equation_editor/validation/publication.py b/src/progress_equation_editor/validation/publication.py
+index 69e3121..8bae041 100644
+--- a/src/progress_equation_editor/validation/publication.py
++++ b/src/progress_equation_editor/validation/publication.py
+@@ -10,9 +10,9 @@ from urllib.parse import urlsplit
+ from markdown_it import MarkdownIt
+ 
+ from ..covers.compose import cover_asset_metadata
+-from ..export.markdown import render_article
++from ..export.markdown import MARKDOWN, render_article
+ from .contracts import validate_schema, unique_by
+-from .files import EditorialError, canonical_hash, hash_paths, read_json, read_text, relative_parts
++from .files import EditorialError, canonical_hash, hash_paths, parse_json, read_json, read_text, relative_parts
+ from .images import inspect_file
+ 
+ REVIEW_FILES = {"article.md", "article.html", "claim_map.json", "references.md", "chart_specs.json"}
+@@ -21,6 +21,7 @@ BASE_FILES = REVIEW_FILES | {
+     "seo_metadata.json", "hashtags.txt", "suggested_mentions.json",
+ }
+ COVER_NAMES = {"cover.jpg", "cover.png"}
++IMAGE_EXTENSIONS = {".avif", ".gif", ".jpeg", ".jpg", ".png", ".svg", ".webp"}
+ APPROVAL_FIELDS = ("content_hash", "input_hash", "standards_hash")
+ 
+ 
+@@ -42,6 +43,31 @@ def chart_paths(specs: list[dict]) -> set[str]:
+     return {f"charts/{spec['id']}.{suffix}" for spec in specs for suffix in ("png", "svg", "html")}
+ 
+ 
++def planned_images(root: Path, plan: str, charts: list[dict]) -> dict[str, str]:
++    blocks = [token.content for token in MARKDOWN.parse(plan)
++              if token.type == "fence" and token.level == 0 and token.info.strip() == "images"]
++    if not blocks:
++        return {}
++    if len(blocks) != 1:
++        raise EditorialError("The plan may contain one fenced images block")
++    specs = validate_schema(root, "image_spec", parse_json(blocks[0]))
++    images = {
++        f"fig_{int(number):02d}": spec["title"].strip()
++        for number, spec in unique_by(specs, "number", "image specifications").items()
++    }
++    if images.keys() & {spec["id"] for spec in charts}:
++        raise EditorialError("Charts and images must use distinct figure numbers")
++    return images
++
++
++def image_paths(tree: dict) -> set[str]:
++    return {name for name in tree if name.startswith("images/")}
++
++
++def image_titles(metadata: dict) -> dict[str, str]:
++    return {name: metadata[name]["alt_text"] for name in image_paths(metadata)}
++
++
+ def cover_path(tree: dict[str, Path]) -> str:
+     present = COVER_NAMES & tree.keys()
+     if len(present) != 1:
+@@ -50,13 +76,35 @@ def cover_path(tree: dict[str, Path]) -> str:
+ 
+ 
+ def article_content_hash(tree: dict[str, Path], specs: list[dict]) -> str:
+-    needed = REVIEW_FILES | chart_paths(specs) | {cover_path(tree)}
++    needed = REVIEW_FILES | chart_paths(specs) | image_paths(tree) | {cover_path(tree)}
+     if not needed <= tree.keys():
+         raise EditorialError("Reviewer inputs or figure exports are incomplete")
+     return hash_paths({name: tree[name] for name in needed})[0]
+ 
+ 
+-def verify_assets(tree: dict[str, Path], specs: list[dict], manifest: dict, cover_copy: dict) -> dict:
++def _verify_editorial_images(tree: dict[str, Path], planned: dict[str, str]) -> dict:
++    images = {}
++    seen = set()
++    for name in sorted(image_paths(tree)):
++        path = Path(name)
++        if path.parent != Path("images") or path.suffix.lower() not in IMAGE_EXTENSIONS:
++            raise EditorialError(f"{name}: expected an image file directly in images/")
++        if path.stem not in planned:
++            raise EditorialError(f"{name}: image number is missing from the approved plan")
++        if path.stem in seen:
++            raise EditorialError(f"{name}: only one image file may use a figure number")
++        info = inspect_file(tree[name], name)
++        if info is None:
++            raise EditorialError(f"{name}: expected image contents")
++        size = {field: value for field in ("width", "height") if (value := getattr(info, field))}
++        images[name] = {"origin": "editorial", "alt_text": planned[path.stem], **size}
++        seen.add(path.stem)
++    if missing := planned.keys() - seen:
++        raise EditorialError(f"Add the planned images to images/: {', '.join(sorted(missing))}")
++    return images
++
++
++def verify_assets(tree, specs, manifest, cover_copy, planned):
+     cover = cover_path(tree)
+     expected_charts = chart_paths(specs)
+     actual_charts = {name for name in tree if name.startswith("charts/")}
+@@ -98,18 +146,31 @@ def verify_assets(tree: dict[str, Path], specs: list[dict], manifest: dict, cove
+         metadata.update(width=info.width, height=info.height)
+         if any(artifacts[name].get(field) != value for field, value in metadata.items()):
+             raise EditorialError(f"{name}: artifact metadata does not match approved output")
+-    return images
++    return {**images, **_verify_editorial_images(tree, planned)}
+ 
+ 
+-def verify_article(root, folder, tree, specs, research, cover_copy) -> str:
+-    expected_html, links = render_article(folder)
++def verify_article(root, folder, tree, specs, research, cover_copy, image_metadata) -> str:
++    titles = image_titles(image_metadata)
++    expected_html, links = render_article(folder, image_titles=titles)
+     if tree["article.html"].read_bytes() != expected_html:
+         raise EditorialError("article.html was not generated from the current article.md")
+     images = {f"charts/{spec['id']}.png": spec["alt_text"] for spec in specs}
+     images[cover_path(tree)] = cover_copy["alt_text"]
++    seen = set()
+     for link in links:
+-        if images.get(link.path) != link.alt:
++        if link.path in titles:
++            caption = re.fullmatch(r"(?i:fig(?:ure)?\.?)[ \t]+0*([1-9][0-9]*)\.[ \t]+(.+)", link.caption)
++            expected_number = Path(link.path).stem[4:].lstrip("0")
++            if not caption or caption.groups() != (expected_number, titles[link.path]):
++                raise EditorialError(f"{link.path}: add its approved figure number and title immediately after the image")
++            if link.path in seen:
++                raise EditorialError(f"{link.path}: place the planned image once in the article")
++            image_metadata[link.path]["alt_text"] = link.alt
++            seen.add(link.path)
++        elif images.get(link.path) != link.alt:
+             raise EditorialError("Article image or alt text differs from the approved asset")
++    if missing := titles.keys() - seen:
++        raise EditorialError(f"Place the planned images in the article: {', '.join(sorted(missing))}")
+     article = read_text(tree["article.md"])
+     for spec in specs:
+         image_path = f"charts/{spec['id']}.png"
+@@ -189,7 +250,7 @@ def verify_distribution(root, tree):
+ 
+ 
+ def inventory_package(tree, specs, image_metadata):
+-    required = BASE_FILES | chart_paths(specs) | {cover_path(tree)}
++    required = BASE_FILES | chart_paths(specs) | image_paths(image_metadata) | {cover_path(tree)}
+     optional = {"research_requests.md", "cover_prompt.md"}
+     if not required <= tree.keys() <= required | optional:
+         raise EditorialError("Publication files are missing or outside the V1 package contract")
+diff --git a/standards/CHANGELOG.md b/standards/CHANGELOG.md
+index 069ed48..a83bcf6 100644
+--- a/standards/CHANGELOG.md
++++ b/standards/CHANGELOG.md
+@@ -2,6 +2,9 @@
+ 
+ ## 2026-12-20
+ 
++- Editorial policy v1.2 adds standalone article images identified by a figure
++  number and title. Review and final approval cover the image files alongside
++  charts and the cover.
+ - Visual identity v1.7 lets the article plan specify a topic-specific cover
+   background or use the author's brief. The shared layout drops the fixed
+   turquoise trace and composes the approved artwork directly.
+diff --git a/standards/editorial_policy.md b/standards/editorial_policy.md
+index f745b1e..f3a2c23 100644
+--- a/standards/editorial_policy.md
++++ b/standards/editorial_policy.md
+@@ -1,4 +1,4 @@
+-# Editorial policy v1.1
++# Editorial policy v1.2
+ 
+ Research owns literature search, data collection, analysis, modeling and
+ findings. Editorial receives only the approved Research Package and preserves
+@@ -39,5 +39,9 @@ Use the type template for the plan. Include publication identity, central
+ question, audience, defensible thesis, sections with finding IDs, graphic
+ purposes, cover concept, limitations and open questions. Explain any missing
+ blocks and get the plan approved before production. A publication may omit
+-charts when the author agrees. The author approves the final current package
+-separately. V1 prepares materials for manual publication.
++charts when the author agrees. A plan may also include standalone images such
++as diagrams, photographs, or illustrations. Each image needs a figure number
++and a title. Charts and images share one figure numbering sequence. The
++approved image title can serve as its alternative text. Include finished image
++files in review and in the final package. The author approves the final current
++package separately. V1 prepares materials for manual publication.
+diff --git a/tests/test_editorial_images.py b/tests/test_editorial_images.py
+new file mode 100644
+index 0000000..3b55fba
+--- /dev/null
++++ b/tests/test_editorial_images.py
+@@ -0,0 +1,110 @@
++"""Exercise standalone figures through the existing publication stages."""
++
++import json
++
++from PIL import Image
++import pytest
++
++from conftest import chart_fixture, open_draft, write_approval, write_plan, write_review
++from test_demo import make_article, make_distribution
++from progress_equation_editor.validation import publication as checks
++from progress_equation_editor.validation.files import EditorialError
++from progress_equation_editor.validation.images import MAX_IMAGE_BYTES
++
++
++def plan_images(draft, illustrations, charts=()):
++    write_plan(draft, charts)
++    path = draft.folder / "article_plan.md"
++    path.write_text(path.read_text() + f"\n```images\n{json.dumps(illustrations)}\n```\n")
++
++
++def png(path, color="navy"):
++    Image.new("RGB", (40, 100), color).save(path)
++
++
++@pytest.fixture
++def illustrated_draft(repo, artwork):
++    draft = open_draft(repo)
++    plan_images(draft, [{"number": 1, "title": "Editorial workflow"}, {"number": 2, "title": "Output files"}])
++    assert draft.validate_plan()["status"] == "PLAN_DRAFT"
++    write_approval(draft, "plan")
++    images = draft.folder / "images"
++    images.mkdir()
++    png(images / "fig_01.png")
++    (images / "fig_02.svg").write_text('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 100"/>')
++    assert draft.compose_cover(artwork)["status"] == "ASSETS_READY"
++    make_article(draft, [])
++    article = draft.folder / "article.md"
++    article.write_text(article.read_text() + "\n"
++                       "![](images/fig_01.png)\n\n*Figure 1. Editorial workflow*\n\n"
++                       "![Three output files](images/fig_02.svg)\nFIG. 02. Output files\n")
++    return draft
++
++
++def test_images_are_in_review_and_in_the_approved_package(illustrated_draft, monkeypatch):
++    draft = illustrated_draft
++    # The source approval bypass is confined to this synthetic fixture.
++    monkeypatch.setattr(checks, "assert_publishable_sources", lambda research: None)
++    initial = draft.export_html()
++    html = (draft.folder / "article.html").read_text()
++    assert 'src="images/fig_01.png" alt="Editorial workflow"' in html
++    assert 'src="images/fig_02.svg" alt="Three output files"' in html
++    write_review(draft, initial)
++    assert draft.record_review()["status"] == "REVIEW_PASSED"
++    make_distribution(draft.folder)
++    assert draft.validate_publication()["status"] == "DISTRIBUTION_READY"
++
++    png(draft.folder / "images/fig_01.png", "white")
++    assert draft.status()["status"] == "ARTICLE_DRAFT"
++    with pytest.raises(EditorialError, match="does not cover"):
++        draft.record_review()
++    updated = draft.export_html()
++    assert updated != initial
++    write_review(draft, updated)
++    draft.record_review()
++    artifacts = {item["path"]: item for item in draft.validate_publication()["artifacts"]}
++    assert artifacts["images/fig_01.png"]["origin"] == "editorial"
++    assert artifacts["images/fig_01.png"]["height"] == 100
++    assert artifacts["images/fig_01.png"]["alt_text"] == "Editorial workflow"
++    assert artifacts["images/fig_02.svg"]["alt_text"] == "Three output files"
++    write_approval(draft, "final")
++    assert draft.finalize()["status"] == "APPROVED"
++    draft.verify_approved_snapshot()
++
++
++def test_numbered_caption_must_match_its_own_image(illustrated_draft):
++    draft = illustrated_draft
++    article = draft.folder / "article.md"
++    original = article.read_text()
++    article.write_text(original.replace("Figure 1. Editorial workflow", "Figure 2. Editorial workflow")
++                       + "\nFigure 1. Editorial workflow\n")
++    with pytest.raises(EditorialError, match="fig_01.png: add its approved figure number and title"):
++        draft.export_html()
++    article.write_text(original.replace("![](images/fig_01.png)\n\n*Figure 1. Editorial workflow*\n", ""))
++    with pytest.raises(EditorialError, match="Place the planned images.*fig_01.png"):
++        draft.export_html()
++
++
++def test_plan_rejects_number_collisions_and_invalid_titles(repo):
++    draft = open_draft(repo)
++    image = {"number": 1, "title": "Editorial workflow"}
++    for illustrations, charts, message in (
++        ([image, image], [], "duplicate number"),
++        ([image], chart_fixture()[:1], "distinct figure numbers"),
++        ([{"number": 1}], [], "image_spec"),
++    ):
++        plan_images(draft, illustrations, charts)
++        with pytest.raises(EditorialError, match=message):
++            draft.validate_plan()
++
++
++def test_images_must_be_planned_and_pass_the_existing_byte_limit(illustrated_draft):
++    draft = illustrated_draft
++    unplanned = draft.folder / "images/fig_03.png"
++    png(unplanned)
++    with pytest.raises(EditorialError, match="missing from the approved plan"):
++        draft.export_html()
++    unplanned.unlink()
++    (draft.folder / "images/fig_01.png").write_bytes(b"_" * (MAX_IMAGE_BYTES + 1))
++    with pytest.raises(EditorialError, match="exceeds 1000000"):
++        draft.export_html()

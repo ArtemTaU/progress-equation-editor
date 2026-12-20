@@ -231,14 +231,15 @@ class Publication:
             cover = approved_cover_copy(plan, self.id)
             specs = validate_chart_specs(self.root, read_json(selected["chart_specs.json"]), research)
             cover_asset_metadata(cover, specs)
+            illustrations = checks.planned_images(self.root, plan, specs)
         except EditorialError as exc:
             self._block(str(exc))
             raise
-        return specs, cover, digest
+        return specs, cover, illustrations, digest
 
     def validate_plan(self):
         research = self._context()
-        specs, cover, digest = self._plan(research)
+        _, _, _, digest = self._plan(research)
         self.manifest["plan_hash"] = digest
         if checks.approval_matches(self.manifest, "plan", digest):
             if self.manifest["status"] in {"IMPORTED", "PLAN_DRAFT", "BLOCKED"}:
@@ -252,7 +253,7 @@ class Publication:
 
     def _approved_plan(self):
         research = self._context()
-        specs, cover, digest = self._plan(research)
+        specs, cover, illustrations, digest = self._plan(research)
         if self.manifest["plan_hash"] != digest or not checks.approval_matches(self.manifest, "plan", digest):
             self._reset(plan=True)
             self.manifest["plan_hash"] = digest
@@ -260,7 +261,7 @@ class Publication:
             raise EditorialError("The current plan requires actual author approval")
         if self.manifest["status"] in {"PLAN_DRAFT", "IMPORTED"}:
             self._set_status("PLAN_APPROVED")
-        return research, specs, cover
+        return research, specs, cover, illustrations
 
     def _record_files(self, new_files: dict, *, replace_charts=False):
         retained = [
@@ -273,10 +274,10 @@ class Publication:
                              "size_bytes": path.stat().st_size, **image_metadata})
         self.manifest["artifacts"] = sorted(retained, key=lambda item: item["path"])
 
-    def _finish_assets(self, specs, cover):
+    def _finish_assets(self, specs, cover, illustrations):
         self._reset(review=True)
         try:
-            checks.verify_assets(file_tree(self.folder), specs, self.manifest, cover)
+            checks.verify_assets(file_tree(self.folder), specs, self.manifest, cover, illustrations)
         except EditorialError:
             self._set_status("PLAN_APPROVED")
         else:
@@ -284,7 +285,7 @@ class Publication:
         return self.manifest
 
     def render_charts(self):
-        research, specs, cover = self._approved_plan()
+        research, specs, cover, illustrations = self._approved_plan()
         target = self.folder / "charts"
         if target.exists() and not target.is_dir():
             raise EditorialError("charts must be a directory")
@@ -304,7 +305,7 @@ class Publication:
                              "alt_text": spec["alt_text"], "origin": "programmatic"} if info else {}
                         )
                         (staging / name).write_bytes(payload)
-                _, current_specs, _ = self._approved_plan()
+                _, current_specs, _, _ = self._approved_plan()
                 if current_specs != specs:
                     raise EditorialError("Chart specs changed while rendering")
                 if target.exists():
@@ -322,12 +323,12 @@ class Publication:
                 self._block(str(exc))
             raise
         self._record_files(files, replace_charts=True)
-        return self._finish_assets(specs, cover)
+        return self._finish_assets(specs, cover, illustrations)
 
     def compose_cover(
         self, artwork: Path, *, background_chart: Path | None = None, scene_artwork: Path | None = None,
     ):
-        _, specs, copy = self._approved_plan()
+        _, specs, copy, illustrations = self._approved_plan()
         if (self.folder / "cover.png").exists():
             raise EditorialError("Remove the draft cover.png before composing a replacement JPEG")
         try:
@@ -335,7 +336,7 @@ class Publication:
             content = compose_cover(self.root, self.manifest, copy, artwork,
                                     background_chart=background_chart, scene_artwork=scene_artwork)
             info = inspect_bytes(content, "cover.jpg")
-            _, _, current_copy = self._approved_plan()
+            _, _, current_copy, _ = self._approved_plan()
             if current_copy != copy:
                 raise EditorialError("Cover copy changed while composing")
         except EditorialError as exc:
@@ -345,13 +346,13 @@ class Publication:
             raise
         write_bytes(self.folder / "cover.jpg", content)
         self._record_files({"cover.jpg": {"width": info.width, "height": info.height, **metadata}})
-        return self._finish_assets(specs, copy)
+        return self._finish_assets(specs, copy, illustrations)
 
     def _article_inputs(self):
-        research, specs, cover = self._approved_plan()
+        research, specs, cover, illustrations = self._approved_plan()
         tree = file_tree(self.folder)
         try:
-            images = checks.verify_assets(tree, specs, self.manifest, cover)
+            images = checks.verify_assets(tree, specs, self.manifest, cover, illustrations)
         except EditorialError as exc:
             self._reset(review=True)
             self._block(str(exc))
@@ -359,17 +360,17 @@ class Publication:
         return research, specs, cover, tree, images
 
     def export_html(self):
-        research, specs, cover, tree, _ = self._article_inputs()
+        research, specs, cover, tree, images = self._article_inputs()
         if not MUTABLE_ARTICLE_FILES <= tree.keys():
             raise EditorialError("Complete article.md, claim_map.json and references.md before export")
-        content, _ = render_article(self.folder)
+        content, _ = render_article(self.folder, image_titles=checks.image_titles(images))
         old = tree.get("article.html")
         if old is None or old.read_bytes() != content:
             write_bytes(self.folder / "article.html", content)
             self._reset(review=True)
             self._set_status("ARTICLE_DRAFT")
         tree = file_tree(self.folder)
-        digest = checks.verify_article(self.root, self.folder, tree, specs, research, cover)
+        digest = checks.verify_article(self.root, self.folder, tree, specs, research, cover, images)
         if self.manifest["reviewed_content_hash"] != digest:
             self._reset(review=True)
             self._set_status("ARTICLE_DRAFT")
@@ -380,7 +381,7 @@ class Publication:
         if not checks.REVIEW_FILES <= tree.keys():
             raise EditorialError("Complete article files before review")
         try:
-            digest = checks.verify_article(self.root, self.folder, tree, specs, research, cover)
+            digest = checks.verify_article(self.root, self.folder, tree, specs, research, cover, images)
             if "quality_report.json" not in tree:
                 raise EditorialError("quality_report.json is required")
             report = checks.read_review(self.root, tree, digest)
@@ -492,14 +493,14 @@ class Publication:
             try:
                 research = self._context()
                 if self.manifest["plan_hash"]:
-                    specs, cover, digest = self._plan(research)
+                    specs, cover, illustrations, digest = self._plan(research)
                     phase = self.manifest["status"]
                     if phase in STAGE_ORDER[2:] and not checks.approval_matches(self.manifest, "plan", digest):
                         self._reset(plan=True)
                         self.manifest["plan_hash"] = digest
                         self._set_status("PLAN_DRAFT")
                     elif phase in STAGE_ORDER[3:]:
-                        self._refresh_produced_status(specs, cover)
+                        self._refresh_produced_status(specs, cover, illustrations)
             except EditorialError as exc:
                 if self.manifest["status"] not in {"BLOCKED", "PLAN_DRAFT"}:
                     self._reset(review=True)
@@ -512,10 +513,10 @@ class Publication:
             **{name: self.manifest[name] for name in ("plan_hash", "reviewed_content_hash", "package_hash")},
         }
 
-    def _refresh_produced_status(self, specs, cover):
+    def _refresh_produced_status(self, specs, cover, illustrations):
         tree = file_tree(self.folder)
         try:
-            checks.verify_assets(tree, specs, self.manifest, cover)
+            checks.verify_assets(tree, specs, self.manifest, cover, illustrations)
         except EditorialError:
             self._reset(review=True)
             self._set_status("PLAN_APPROVED")

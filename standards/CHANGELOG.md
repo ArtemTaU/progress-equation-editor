@@ -2,6 +2,9 @@
 
 ## 2026-12-20
 
+- Editorial policy v1.2 adds standalone article images identified by a figure
+  number and title. Review and final approval cover the image files alongside
+  charts and the cover.
 - Visual identity v1.7 lets the article plan specify a topic-specific cover
   background or use the author's brief. The shared layout drops the fixed
   turquoise trace and composes the approved artwork directly.

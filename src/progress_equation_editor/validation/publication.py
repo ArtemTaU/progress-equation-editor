@@ -10,9 +10,9 @@ from urllib.parse import urlsplit
 from markdown_it import MarkdownIt
 
 from ..covers.compose import cover_asset_metadata
-from ..export.markdown import render_article
+from ..export.markdown import MARKDOWN, render_article
 from .contracts import validate_schema, unique_by
-from .files import EditorialError, canonical_hash, hash_paths, read_json, read_text, relative_parts
+from .files import EditorialError, canonical_hash, hash_paths, parse_json, read_json, read_text, relative_parts
 from .images import inspect_file
 
 REVIEW_FILES = {"article.md", "article.html", "claim_map.json", "references.md", "chart_specs.json"}
@@ -21,6 +21,7 @@ BASE_FILES = REVIEW_FILES | {
     "seo_metadata.json", "hashtags.txt", "suggested_mentions.json",
 }
 COVER_NAMES = {"cover.jpg", "cover.png"}
+IMAGE_EXTENSIONS = {".avif", ".gif", ".jpeg", ".jpg", ".png", ".svg", ".webp"}
 APPROVAL_FIELDS = ("content_hash", "input_hash", "standards_hash")
 
 
@@ -42,6 +43,31 @@ def chart_paths(specs: list[dict]) -> set[str]:
     return {f"charts/{spec['id']}.{suffix}" for spec in specs for suffix in ("png", "svg", "html")}
 
 
+def planned_images(root: Path, plan: str, charts: list[dict]) -> dict[str, str]:
+    blocks = [token.content for token in MARKDOWN.parse(plan)
+              if token.type == "fence" and token.level == 0 and token.info.strip() == "images"]
+    if not blocks:
+        return {}
+    if len(blocks) != 1:
+        raise EditorialError("The plan may contain one fenced images block")
+    specs = validate_schema(root, "image_spec", parse_json(blocks[0]))
+    images = {
+        f"fig_{int(number):02d}": spec["title"].strip()
+        for number, spec in unique_by(specs, "number", "image specifications").items()
+    }
+    if images.keys() & {spec["id"] for spec in charts}:
+        raise EditorialError("Charts and images must use distinct figure numbers")
+    return images
+
+
+def image_paths(tree: dict) -> set[str]:
+    return {name for name in tree if name.startswith("images/")}
+
+
+def image_titles(metadata: dict) -> dict[str, str]:
+    return {name: metadata[name]["alt_text"] for name in image_paths(metadata)}
+
+
 def cover_path(tree: dict[str, Path]) -> str:
     present = COVER_NAMES & tree.keys()
     if len(present) != 1:
@@ -50,13 +76,35 @@ def cover_path(tree: dict[str, Path]) -> str:
 
 
 def article_content_hash(tree: dict[str, Path], specs: list[dict]) -> str:
-    needed = REVIEW_FILES | chart_paths(specs) | {cover_path(tree)}
+    needed = REVIEW_FILES | chart_paths(specs) | image_paths(tree) | {cover_path(tree)}
     if not needed <= tree.keys():
         raise EditorialError("Reviewer inputs or figure exports are incomplete")
     return hash_paths({name: tree[name] for name in needed})[0]
 
 
-def verify_assets(tree: dict[str, Path], specs: list[dict], manifest: dict, cover_copy: dict) -> dict:
+def _verify_editorial_images(tree: dict[str, Path], planned: dict[str, str]) -> dict:
+    images = {}
+    seen = set()
+    for name in sorted(image_paths(tree)):
+        path = Path(name)
+        if path.parent != Path("images") or path.suffix.lower() not in IMAGE_EXTENSIONS:
+            raise EditorialError(f"{name}: expected an image file directly in images/")
+        if path.stem not in planned:
+            raise EditorialError(f"{name}: image number is missing from the approved plan")
+        if path.stem in seen:
+            raise EditorialError(f"{name}: only one image file may use a figure number")
+        info = inspect_file(tree[name], name)
+        if info is None:
+            raise EditorialError(f"{name}: expected image contents")
+        size = {field: value for field in ("width", "height") if (value := getattr(info, field))}
+        images[name] = {"origin": "editorial", "alt_text": planned[path.stem], **size}
+        seen.add(path.stem)
+    if missing := planned.keys() - seen:
+        raise EditorialError(f"Add the planned images to images/: {', '.join(sorted(missing))}")
+    return images
+
+
+def verify_assets(tree, specs, manifest, cover_copy, planned):
     cover = cover_path(tree)
     expected_charts = chart_paths(specs)
     actual_charts = {name for name in tree if name.startswith("charts/")}
@@ -98,18 +146,31 @@ def verify_assets(tree: dict[str, Path], specs: list[dict], manifest: dict, cove
         metadata.update(width=info.width, height=info.height)
         if any(artifacts[name].get(field) != value for field, value in metadata.items()):
             raise EditorialError(f"{name}: artifact metadata does not match approved output")
-    return images
+    return {**images, **_verify_editorial_images(tree, planned)}
 
 
-def verify_article(root, folder, tree, specs, research, cover_copy) -> str:
-    expected_html, links = render_article(folder)
+def verify_article(root, folder, tree, specs, research, cover_copy, image_metadata) -> str:
+    titles = image_titles(image_metadata)
+    expected_html, links = render_article(folder, image_titles=titles)
     if tree["article.html"].read_bytes() != expected_html:
         raise EditorialError("article.html was not generated from the current article.md")
     images = {f"charts/{spec['id']}.png": spec["alt_text"] for spec in specs}
     images[cover_path(tree)] = cover_copy["alt_text"]
+    seen = set()
     for link in links:
-        if images.get(link.path) != link.alt:
+        if link.path in titles:
+            caption = re.fullmatch(r"(?i:fig(?:ure)?\.?)[ \t]+0*([1-9][0-9]*)\.[ \t]+(.+)", link.caption)
+            expected_number = Path(link.path).stem[4:].lstrip("0")
+            if not caption or caption.groups() != (expected_number, titles[link.path]):
+                raise EditorialError(f"{link.path}: add its approved figure number and title immediately after the image")
+            if link.path in seen:
+                raise EditorialError(f"{link.path}: place the planned image once in the article")
+            image_metadata[link.path]["alt_text"] = link.alt
+            seen.add(link.path)
+        elif images.get(link.path) != link.alt:
             raise EditorialError("Article image or alt text differs from the approved asset")
+    if missing := titles.keys() - seen:
+        raise EditorialError(f"Place the planned images in the article: {', '.join(sorted(missing))}")
     article = read_text(tree["article.md"])
     for spec in specs:
         image_path = f"charts/{spec['id']}.png"
@@ -189,7 +250,7 @@ def verify_distribution(root, tree):
 
 
 def inventory_package(tree, specs, image_metadata):
-    required = BASE_FILES | chart_paths(specs) | {cover_path(tree)}
+    required = BASE_FILES | chart_paths(specs) | image_paths(image_metadata) | {cover_path(tree)}
     optional = {"research_requests.md", "cover_prompt.md"}
     if not required <= tree.keys() <= required | optional:
         raise EditorialError("Publication files are missing or outside the V1 package contract")

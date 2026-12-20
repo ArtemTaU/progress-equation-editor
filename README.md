@@ -81,6 +81,33 @@ author can run `progress-editor finalize-publication L001`. For an approved
 edition use `init-publication input/L001 --version 2` to start the next draft.
 An approved status is eligibility for manual publication by the author.
 
+### Standalone article images
+
+For diagrams, photographs, and other finished illustrations, include an
+optional `images` block in `article_plan.md` before plan approval. Use distinct
+figure numbers across images and charts.
+
+````markdown
+```images
+[{"number": 1, "title": "Editorial workflow"}]
+```
+````
+
+Place the approved image in the edition folder as `images/fig_01.png`. The
+image can also be JPEG, WebP, GIF, AVIF, or SVG. Use one file per number. The
+project's usual image checks and 1,000,000-byte limit apply.
+
+```markdown
+![Steps from planning through manual publication](images/fig_01.png)
+
+*Figure 1. Editorial workflow*
+```
+
+Place the numbered title immediately below the image. With empty Markdown
+alternative text, the HTML exporter uses the planned title. `export-html`
+checks the placement and includes the images in the review hash. Final
+validation includes the images in the publication package.
+
 Review [protection policy](standards/protection_policy.md) before protected edits.
 Resolve policy changes via a dated proposal and author review. Work from a
 dedicated branch. Local guard installation and GitHub branch rules require

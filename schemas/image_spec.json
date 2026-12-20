@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "image_spec",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "properties": {
+      "number": {
+        "type": "integer",
+        "minimum": 1
+      },
+      "title": {
+        "type": "string",
+        "pattern": "^\\S[^\\r\\n]*$"
+      }
+    },
+    "required": ["number", "title"],
+    "additionalProperties": false
+  }
+}

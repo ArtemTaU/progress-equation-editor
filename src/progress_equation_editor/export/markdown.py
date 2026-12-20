@@ -8,6 +8,7 @@ from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
 from markdown_it import MarkdownIt
+from markdown_it.token import Token
 
 from ..validation.contracts import web_url
 from ..validation.files import EditorialError, contained_path, read_text
@@ -19,6 +20,7 @@ MARKDOWN = MarkdownIt("commonmark", {"html": False}).enable("table")
 class FigureLink:
     path: str
     alt: str
+    caption: str = ""
 
 
 def _link(folder: Path, url: str, *, image: bool) -> str:
@@ -38,20 +40,40 @@ def _link(folder: Path, url: str, *, image: bool) -> str:
     return relative
 
 
-def render_article(folder: Path) -> tuple[bytes, list[FigureLink]]:
+def _image_caption(tokens: list[Token], index: int, position: int) -> str:
+    children = tokens[index].children or []
+    trailing = children[position + 1:]
+    if trailing and trailing[0].type in {"softbreak", "hardbreak"}:
+        caption = trailing[1:]
+    elif not trailing and [token.type for token in tokens[index + 1:index + 5]] == [
+        "paragraph_close", "paragraph_open", "inline", "paragraph_close",
+    ]:
+        caption = tokens[index + 3].children or []
+    else:
+        return ""
+    return MARKDOWN.renderer.renderInlineAsText(caption, MARKDOWN.options, {}).strip()
+
+
+def render_article(folder: Path, *, image_titles: dict[str, str] | None = None) -> tuple[bytes, list[FigureLink]]:
     text = read_text(folder / "article.md")
     if not text.strip():
         raise EditorialError("article.md is empty")
     tokens = MARKDOWN.parse(text)
     figures = []
-    for token in tokens:
-        for child in token.children or []:
+    image_titles = image_titles or {}
+    for index, token in enumerate(tokens):
+        for position, child in enumerate(token.children or []):
             if child.type == "image":
                 source = _link(folder, child.attrGet("src"), image=True)
                 alt = MARKDOWN.renderer.renderInlineAsText(child.children or [], MARKDOWN.options, {})
+                title = image_titles.get(source)
+                if title is not None and not alt.strip():
+                    alt = title
+                    child.children = [Token("text", "", 0, content=title)]
                 if not alt.strip():
                     raise EditorialError("Every article image needs alt text")
-                figures.append(FigureLink(source, alt))
+                caption = _image_caption(tokens, index, position) if title is not None else ""
+                figures.append(FigureLink(source, alt, caption))
             elif child.type == "link_open":
                 _link(folder, child.attrGet("href"), image=False)
     heading = next(
