@@ -1,0 +1,18 @@
+# References
+
+- [The Progress Equation editor, workflow and Research Package documentation](https://github.com/ArtemTaU/progress-equation-editor/blob/f1a3e309eca324628e8339dd1ff5dc26116bbbfe/README.md) · Workflow diagram and Working with a Research Package
+- [The Progress Equation editor, Article Architect instructions](https://github.com/ArtemTaU/progress-equation-editor/blob/a055bec4cb883ebe0252160f3aa595d21569929b/.agents/skills/article-architect/SKILL.md) · Steps 1–3 and 5
+- [The Progress Equation editor, Editorial Policy v1.2](https://github.com/ArtemTaU/progress-equation-editor/blob/a055bec4cb883ebe0252160f3aa595d21569929b/standards/editorial_policy.md) · Evidence ownership and publication planning
+- [The Progress Equation editor, Article Writer instructions](https://github.com/ArtemTaU/progress-equation-editor/blob/a055bec4cb883ebe0252160f3aa595d21569929b/.agents/skills/article-writer/SKILL.md) · Steps 1–4
+- [The Progress Equation editor, Chart Designer instructions](https://github.com/ArtemTaU/progress-equation-editor/blob/f1a3e309eca324628e8339dd1ff5dc26116bbbfe/.agents/skills/chart-designer/SKILL.md) · Steps 1–3
+- [The Progress Equation editor, static and offline chart exports](https://github.com/ArtemTaU/progress-equation-editor/blob/a055bec4cb883ebe0252160f3aa595d21569929b/src/progress_equation_editor/charts/render.py#L191-L235) · Lines 191–235
+- [The Progress Equation editor, standalone article image documentation](https://github.com/ArtemTaU/progress-equation-editor/blob/a055bec4cb883ebe0252160f3aa595d21569929b/README.md#standalone-article-images) · Standalone article images
+- [The Progress Equation editor, Cover Designer instructions](https://github.com/ArtemTaU/progress-equation-editor/blob/f1a3e309eca324628e8339dd1ff5dc26116bbbfe/.agents/skills/cover-designer/SKILL.md) · Steps 1–3
+- [The Progress Equation editor, Quality Standard v1.0](https://github.com/ArtemTaU/progress-equation-editor/blob/f1a3e309eca324628e8339dd1ff5dc26116bbbfe/standards/quality_standard.md) · Seven review gates and decision rules
+- [The Progress Equation editor, Article Reviewer instructions](https://github.com/ArtemTaU/progress-equation-editor/blob/f1a3e309eca324628e8339dd1ff5dc26116bbbfe/.agents/skills/article-reviewer/SKILL.md) · Steps 1–4
+- [The Progress Equation editor, LinkedIn Policy v1.0](https://github.com/ArtemTaU/progress-equation-editor/blob/f1a3e309eca324628e8339dd1ff5dc26116bbbfe/standards/linkedin_policy.md) · Announcement, metadata, hashtags, and manual publication
+- [The Progress Equation editor, LinkedIn Publisher instructions](https://github.com/ArtemTaU/progress-equation-editor/blob/f1a3e309eca324628e8339dd1ff5dc26116bbbfe/.agents/skills/linkedin-publisher/SKILL.md) · Steps 1–4
+- [The Progress Equation editor, end-to-end publication test](https://github.com/ArtemTaU/progress-equation-editor/blob/a055bec4cb883ebe0252160f3aa595d21569929b/tests/test_demo.py#L200-L279) · Lines 200–279
+- [The Progress Equation editor, standalone-image lifecycle test](https://github.com/ArtemTaU/progress-equation-editor/blob/a055bec4cb883ebe0252160f3aa595d21569929b/tests/test_editorial_images.py#L44-L72) · Lines 44–72
+- [The Progress Equation editor, publication package validation](https://github.com/ArtemTaU/progress-equation-editor/blob/a055bec4cb883ebe0252160f3aa595d21569929b/src/progress_equation_editor/pipeline.py#L423-L458) · Lines 423–458
+- [The Progress Equation editor, Markdown-to-HTML export implementation](https://github.com/ArtemTaU/progress-equation-editor/blob/a055bec4cb883ebe0252160f3aa595d21569929b/src/progress_equation_editor/export/markdown.py#L57-L93) · Lines 57–93

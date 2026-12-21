@@ -1,0 +1,155 @@
+[
+  {
+    "id": "C01",
+    "quote": "An editorial service brings that work into one repeatable process, from the first outline to the files an author can publish.",
+    "finding_ids": [
+      "F02",
+      "F10"
+    ],
+    "source_ids": [
+      "S01"
+    ]
+  },
+  {
+    "id": "C02",
+    "quote": "The service starts with approved findings, sources, and any underlying data.",
+    "finding_ids": [
+      "F01"
+    ],
+    "source_ids": [
+      "S01"
+    ]
+  },
+  {
+    "id": "C03",
+    "quote": "The brief defines the audience and central question and links the planned sections and figures to the results they explain.",
+    "finding_ids": [
+      "F02"
+    ],
+    "source_ids": [
+      "S02"
+    ]
+  },
+  {
+    "id": "C04",
+    "quote": "The author approves the brief before production",
+    "finding_ids": [
+      "F02"
+    ],
+    "source_ids": [
+      "S02",
+      "S03"
+    ]
+  },
+  {
+    "id": "C05",
+    "quote": "The service generates an HTML reading copy from one editable Markdown draft.",
+    "finding_ids": [
+      "F03"
+    ],
+    "source_ids": [
+      "S04",
+      "S16"
+    ]
+  },
+  {
+    "id": "C06",
+    "quote": "one specification produces a PNG for the article, a scalable SVG, and an interactive HTML version that works offline.",
+    "finding_ids": [
+      "F04"
+    ],
+    "source_ids": [
+      "S05",
+      "S06"
+    ]
+  },
+  {
+    "id": "C07",
+    "quote": "It also accepts standalone images with a figure number and title",
+    "finding_ids": [
+      "F05"
+    ],
+    "source_ids": [
+      "S07"
+    ]
+  },
+  {
+    "id": "C08",
+    "quote": "The cover combines authorized artwork with approved title text, and the visuals carry alternative text.",
+    "finding_ids": [
+      "F03",
+      "F06"
+    ],
+    "source_ids": [
+      "S04",
+      "S08"
+    ]
+  },
+  {
+    "id": "C09",
+    "quote": "The reviewer checks the article against its sources, recalculates key figures, and inspects the final visuals and stated limitations.",
+    "finding_ids": [
+      "F07"
+    ],
+    "source_ids": [
+      "S09",
+      "S10"
+    ]
+  },
+  {
+    "id": "C10",
+    "quote": "An inaccessible source blocks a pass. The report tells the editor where each problem appears and what to change.",
+    "finding_ids": [
+      "F07"
+    ],
+    "source_ids": [
+      "S09",
+      "S10"
+    ]
+  },
+  {
+    "id": "C11",
+    "quote": "Critical evidence gaps go back to Research, and changes to reviewed content require a fresh review.",
+    "finding_ids": [
+      "F08"
+    ],
+    "source_ids": [
+      "S09",
+      "S10",
+      "S14"
+    ]
+  },
+  {
+    "id": "C12",
+    "quote": "After review, the service prepares a LinkedIn announcement, title options, search metadata, and hashtags.",
+    "finding_ids": [
+      "F09"
+    ],
+    "source_ids": [
+      "S11",
+      "S12"
+    ]
+  },
+  {
+    "id": "C13",
+    "quote": "The launch copy follows the scope of the reviewed article",
+    "finding_ids": [
+      "F09"
+    ],
+    "source_ids": [
+      "S11"
+    ]
+  },
+  {
+    "id": "C14",
+    "quote": "The service validates the package, and the author approves it and publishes it manually.",
+    "finding_ids": [
+      "F10"
+    ],
+    "source_ids": [
+      "S01",
+      "S12",
+      "S15"
+    ]
+  }
+]
