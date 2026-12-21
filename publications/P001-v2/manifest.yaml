@@ -1,0 +1,130 @@
+id: P001
+title: An Editorial AI Agent for Evidence-Based Publishing
+type: programming
+research_version: '1.0'
+research_ref: https://github.com/ArtemTaU/progress-equation-editor/commit/a055bec4cb883ebe0252160f3aa595d21569929b
+publication_version: 2
+input_hash: 45d36081474c4084d75f74a7a70df7a1b3163ac7e5d047e658a192905f6332fa
+standard_hashes:
+  .agents/skills/article-architect/SKILL.md: 0e3f86cf4ef25f6da7d940609ffaae68658ecf03cebd89c5704c787967928505
+  .agents/skills/article-reviewer/SKILL.md: ab76cbb8ec8ab60d509a338f614394a452add51548bad2ed894abb74794a460e
+  .agents/skills/article-writer/SKILL.md: 4a584aea248ff71e895b488d29d0a884a4a3d2fd6a7b4b81f3b13e29ed4a6b90
+  .agents/skills/chart-designer/SKILL.md: 565f7039878aa51c73b537b4e2ae3485eb930011d7ac8ef3d23b67500737c0cb
+  .agents/skills/cover-designer/SKILL.md: e1e84654d169647651370e6096b24a98c41a71c1acba880ffaeaf1e6fe3aa104
+  .agents/skills/linkedin-publisher/SKILL.md: 0fd1e9a88242d56d9be8f25614a961decb48c1ec69461319b9d3f3f995a346b7
+  AGENTS.md: 56dc4a985f0f426edf7cf7d19bf131abf03898ca2b517e315c4c428d1cd46b85
+  assets/references/chart_bar_reference.png: 27fcc127013796c5fdb783c6e8ed1ef75273cea2fe981fe3e2de9d69a7605892
+  assets/references/chart_histogram_reference.png: b1282d7db46e846846eb060a1a82417722c913c93df046c116ae5094d6b53b09
+  assets/references/chart_line_reference.png: f0a5b83b146c9597d375a9810f1916fa251f37c5343914a03dccae92d8958ba9
+  assets/references/railway_mania_cover_reference.jpg: 240ce1b03649f28b29c069d669e8d32f4029299651aa3c121dbad51b56b7ee01
+  schemas/chart_spec.json: 95c446d34b14a14f043e9b029445e3de5f53a9898a6b762ed51f2d060d1bdde3
+  schemas/claim_map.json: f0571bc434c94285a9a6b78e0f17318d835359a9ce40df7afeb987f6c6fa723e
+  schemas/image_spec.json: 1dd441332d291955c838651f84fd6bb253b6729504bf6020dbe847ec418d5d46
+  schemas/publication_package.json: ed262e3e1f91abf6aa314b66ec1ae1c8f4d853e2847fafb540ed412bb00b69be
+  schemas/quality_report.json: 7f3a75296933453d68668295db239f4e7854a92527bf089b0a21268e401ae712
+  schemas/research_package.json: 280b1a3627489e8dee8239b292ba312a1225e66814d99f6c71f7a5dd247f2b4d
+  schemas/seo_metadata.json: a2ec4dfe10b5d25fd7abeee60cf41b1817b109c8d2a11693ff4f527a17c9e701
+  schemas/suggested_mentions.json: c3f0d0821937544a96c9267178f9d41cd8cfccf3e47629ef95de7409c5e30716
+  standards/CHANGELOG.md: 787bf2e34aa3bc9395c1abcf0d00c28637a70c93fce34cd55662aa528f4efd75
+  standards/chart_theme.yaml: 327e899d04725075f531bfc291de663548e32d319ef55de17465614700c69a68
+  standards/editorial_policy.md: af57c9b5849707ff7e0b955674b1ce6880c96df9bdaa8bb2d44ed0b6a7ff0359
+  standards/linkedin_policy.md: bc53f89099e5896a300f1774146b2c8c3c0ad8ffef3059d7c58ff3a0f3f107fe
+  standards/protection_policy.md: e4bd94e36bbbd8d873313c4077a0027a63a5cdb8497bf0f0857f53a50db4d2f2
+  standards/quality_standard.md: c9d47e12d90d6bb04f4dbf30667c7ff0450b9d8feb8259d4914aa772b652ff84
+  standards/research_methodology.md: c0409e2a4919f1156e92cb51e6b58857cf3afccecfd583f105ea745760bb0ae6
+  standards/visual_identity.yaml: f40947eba99d6faa9f2b3d776232c96111291035ac504133a9f688475d81fea3
+  standards/writing_style.md: 568c381d2d57c5dde72932037c2836fbc16c2bc849e0483cf66070c8612cec9e
+  templates/cover_prompt.md: 74b184ae99dd53c7007600c1d0ab3d1ed069dae27020a510597e3fdf7167d42d
+  templates/cover_template.svg: d33e425154bf4b7b6f1c9cffa31d07e6665b7f2b1880a61694846c99476f1402
+  templates/general.md: 8a149002929410593e6c5c5bff1af2938d44ab15dcdd5911077e4af791ddc863
+  templates/information.md: b5c99aca3636d94a4b498e0ae600a1ea15af828b72470daf3e1ae910ba80cc97
+  templates/literature_review.md: 5475ce234af079aa8850669c275b1b733a35f2c935551866c196bdf66574eca1
+  templates/programming.md: 625fc014e104a02cc12592d40384bde3f133b5eacb8a4a2e187407d24c45e570
+  templates/research.md: bb685b495043e0365f7e7f57dd93f34cc75edabcefb0666d94dc72408323c0e2
+status: APPROVED
+plan_hash: 62bb9fb11258723ef9c1b6f6a687f697b1d81d054c6ffb87c5517c3dc664e17c
+reviewed_content_hash: 8a8766ff21933dc1a545380d82037e2399dcbd275108672a85667d61f6948d16
+package_hash: 44870efbe662904f04ee5e38280d53efa8f43b21291e348c932a234737b255ca
+generator:
+  agent: Codex
+  model: unknown
+  code_version: uncommitted
+artifacts:
+- path: article.html
+  sha256: 823aea8598a53cad62cce9e8545cce9a1ecd4982f28d4754db640e96b0cd1ce5
+  size_bytes: 6199
+- path: article.md
+  sha256: c45521e32b774ef44384b0e6e086a41651c85db7d99c492e21a0203d0ba86464
+  size_bytes: 5186
+- path: article_plan.md
+  sha256: 4f1562c85ff921a9235d67b7c0183bbbe4d55e24e23ddb0947c02d2b10cc86a0
+  size_bytes: 5613
+- path: chart_specs.json
+  sha256: 37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570
+  size_bytes: 3
+- path: claim_map.json
+  sha256: c2a3e868f05823a867b3d3d93b7cd9be9475818c5a1a6660d037df789029ed23
+  size_bytes: 3191
+- path: cover.jpg
+  sha256: 12be58f68c917888d5b31eeb1382c86a6b33a99a730d94b0dd470e44b443d535
+  size_bytes: 281015
+  alt_text: Four connected document cards represent research findings, the draft article,
+    the quality report, and the LinkedIn announcement against a dark desk with marked-up
+    manuscript pages.
+  origin: programmatic
+  attribution: Original programmatic illustration of the documented editorial workflow.
+  width: 1920
+  height: 1080
+- path: hashtags.txt
+  sha256: 064e691597850e978db44cf4c05c1cc495beeb3d4e5d93cf96125be37e823a42
+  size_bytes: 75
+- path: images/fig_01.png
+  sha256: 3b68804fd05690befe5f25318775e1c590629961f96195569bb8f2df584d0dba
+  size_bytes: 92537
+  origin: editorial
+  alt_text: Workflow from approved research through planning, author approval, production,
+    review, LinkedIn preparation, final author approval, and manual publication. Review
+    sends editorial fixes back for revision and critical evidence gaps back to Research.
+  width: 1200
+  height: 1455
+- path: images/fig_02.png
+  sha256: 2da77ab6d19a7a95a09152350699210a011627b3b32e7083b9c23643cd238229
+  size_bytes: 68205
+  origin: editorial
+  alt_text: The publication package groups the Markdown and HTML article, the cover
+    and chart exports, and LinkedIn launch materials including an announcement, title
+    options, search metadata, and hashtags.
+  width: 1200
+  height: 800
+- path: linkedin_post.md
+  sha256: 3b901cd2769abe23a992bfd80c06932b73897a339db3e583a33f79c61d9ef37f
+  size_bytes: 968
+- path: quality_report.json
+  sha256: b4f777a718d2db9e9e949eeabc0574fbf84a977f3e81bfc79c75a10b38d127e4
+  size_bytes: 1949
+- path: references.md
+  sha256: e59e09afeaac37e423e31ea8e85bae0c946710ec6d34a37d0323719e9041a237
+  size_bytes: 3675
+- path: seo_metadata.json
+  sha256: 157a5f5dd4861ea124b0f3484c76785c980d280e6e9b59bfcd5afaedfcf72f25
+  size_bytes: 588
+- path: suggested_mentions.json
+  sha256: 37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570
+  size_bytes: 3
+approvals:
+  plan:
+    approved_by: ArtemTaU
+    approved_at: '2026-12-21T20:06:07Z'
+    approval_ref: 'Author in this conversation: «Согласовано», in reply to the P001
+      v2 cover preview and exact plan hashes.'
+    content_hash: 62bb9fb11258723ef9c1b6f6a687f697b1d81d054c6ffb87c5517c3dc664e17c
+    input_hash: 45d36081474c4084d75f74a7a70df7a1b3163ac7e5d047e658a192905f6332fa
+    standards_hash: 03f4c79343263ab853e01377429f477be6a4097d802daf8d2ce321b55b5b0ee6
+  final:
+    approved_by: ArtemTaU
+    approved_at: '2026-12-21T20:08:11Z'
+    approval_ref: 'Author in this conversation: «Подтверждаю», in reply to the request
+      for final approval of the validated P001 v2 package with the revised cover.'
+    content_hash: 44870efbe662904f04ee5e38280d53efa8f43b21291e348c932a234737b255ca
+    input_hash: 45d36081474c4084d75f74a7a70df7a1b3163ac7e5d047e658a192905f6332fa
+    standards_hash: 03f4c79343263ab853e01377429f477be6a4097d802daf8d2ce321b55b5b0ee6

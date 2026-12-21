@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'unsafe-inline'">
+<title>An Editorial AI Agent for Evidence-Based Publishing</title>
+<style>
+html{color-scheme:light dark}
+body{font:1.0625rem/1.65 system-ui,sans-serif;max-width:76ch;margin:2rem auto;padding:0 1rem}
+img{display:block;max-width:100%;height:auto;margin:1.5rem 0}
+pre{overflow:auto} table{border-collapse:collapse;display:block;overflow:auto}
+td,th{border:1px solid #94A3B8;padding:.35rem .55rem}
+</style>
+</head>
+<body><main><article>
+<h1>An Editorial AI Agent for Evidence-Based Publishing</h1>
+<p>How much work is left once the research is done? The editorial team still has to shape an argument, make the data legible, and write an announcement that stays within the evidence. An editorial service brings that work into one repeatable process, from the first outline to the files an author can publish.</p>
+<p><a href="https://github.com/ArtemTaU/progress-equation-editor/blob/f1a3e309eca324628e8339dd1ff5dc26116bbbfe/README.md">Workflow documentation</a></p>
+<p>I made an editorial AI agent my first development priority. I wanted to publish faster while maintaining factual accuracy, editorial quality, and a consistent visual style.</p>
+<h2>Plan the story before making the assets</h2>
+<p>The service starts with approved findings, sources, and any underlying data. For an article about software, the implementation, tests, and documentation can substantiate findings from development work. The brief defines the audience and central question and links the planned sections and figures to the results they explain. The author approves the brief before production, when it is still easy to narrow a claim or drop a chart that adds little.</p>
+<p><a href="https://github.com/ArtemTaU/progress-equation-editor/blob/a055bec4cb883ebe0252160f3aa595d21569929b/.agents/skills/article-architect/SKILL.md">Planning instructions</a>, <a href="https://github.com/ArtemTaU/progress-equation-editor/blob/a055bec4cb883ebe0252160f3aa595d21569929b/standards/editorial_policy.md">Editorial policy</a></p>
+<p><img src="images/fig_01.png" alt="Workflow from approved research through planning, author approval, production, review, LinkedIn preparation, final author approval, and manual publication. Review sends editorial fixes back for revision and critical evidence gaps back to Research." /></p>
+<p><em>Figure 1. The editorial workflow from approved research to manual publication.</em></p>
+<h2>Create once and export to several formats</h2>
+<p>The service generates an HTML reading copy from one editable Markdown draft. When the article needs a chart, one specification produces a PNG for the article, a scalable SVG, and an interactive HTML version that works offline. It also accepts standalone images with a figure number and title, as shown by the two diagrams in this article. The cover combines authorized artwork with approved title text, and the visuals carry alternative text. Shared inputs save the work of rebuilding each format by hand and give editors a common source when a value or label needs checking.</p>
+<p><a href="https://github.com/ArtemTaU/progress-equation-editor/blob/a055bec4cb883ebe0252160f3aa595d21569929b/.agents/skills/article-writer/SKILL.md">Writing instructions</a>, <a href="https://github.com/ArtemTaU/progress-equation-editor/blob/f1a3e309eca324628e8339dd1ff5dc26116bbbfe/.agents/skills/chart-designer/SKILL.md">Chart exports</a>, <a href="https://github.com/ArtemTaU/progress-equation-editor/blob/a055bec4cb883ebe0252160f3aa595d21569929b/README.md#standalone-article-images">Standalone images</a>, <a href="https://github.com/ArtemTaU/progress-equation-editor/blob/f1a3e309eca324628e8339dd1ff5dc26116bbbfe/.agents/skills/cover-designer/SKILL.md">Cover production</a></p>
+<h2>Verify the claims and fix problems where they start</h2>
+<p>The reviewer checks the article against its sources, recalculates key figures, and inspects the final visuals and stated limitations. Suppose a benchmark falls from five minutes to three. That supports a 40% reduction on the tested workload. A statement about typical performance would need broader evidence. An inaccessible source blocks a pass. The report tells the editor where each problem appears and what to change. Critical evidence gaps go back to Research, and changes to reviewed content require a fresh review.</p>
+<p><a href="https://github.com/ArtemTaU/progress-equation-editor/blob/f1a3e309eca324628e8339dd1ff5dc26116bbbfe/standards/quality_standard.md">Quality standard</a>, <a href="https://github.com/ArtemTaU/progress-equation-editor/blob/f1a3e309eca324628e8339dd1ff5dc26116bbbfe/.agents/skills/article-reviewer/SKILL.md">Review instructions</a></p>
+<h2>Prepare the launch from the reviewed article</h2>
+<p>After review, the service prepares a LinkedIn announcement, title options, search metadata, and hashtags. The launch copy follows the scope of the reviewed article, so a carefully qualified result keeps its meaning when condensed into a post. The service validates the package, and the author approves it and publishes it manually.</p>
+<p><a href="https://github.com/ArtemTaU/progress-equation-editor/blob/f1a3e309eca324628e8339dd1ff5dc26116bbbfe/standards/linkedin_policy.md">Distribution policy</a>, <a href="https://github.com/ArtemTaU/progress-equation-editor/blob/f1a3e309eca324628e8339dd1ff5dc26116bbbfe/.agents/skills/linkedin-publisher/SKILL.md">Distribution instructions</a></p>
+<p><img src="images/fig_02.png" alt="The publication package groups the Markdown and HTML article, the cover and chart exports, and LinkedIn launch materials including an announcement, title options, search metadata, and hashtags." /></p>
+<p><em>Figure 2. The article, visuals, and launch materials prepared for the author.</em></p>
+<p>For a team that publishes regularly, the practical test is whether it spends less time assembling files and making late corrections while making it easier to trace each major claim to evidence.</p>
+</article></main></body>
+</html>
