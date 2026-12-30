@@ -1,0 +1,25 @@
+Tool: built-in ImageGen
+Reference 1: newsletter_cover_reference.jpg (author-supplied)
+Reference 2: assets/references/railway_mania_cover_reference.jpg
+
+Use case: historical-scene. Create the clean background and lead artwork for an exact 16:9 horizontal LinkedIn newsletter cover, ideally 1920 × 1080 or larger. Image 1, the blue and yellow The Progress Equation cover, is the series reference for layout, color hierarchy, cinematic contrast and luminous curves. Image 2, the older Railway Mania cover, is the subject reference for a 19th-century British steam locomotive crossing a stone viaduct. Make a new scene.
+
+Artwork: a single 1840s-style British black steam locomotive with brass details, a line of dark carriages, coherent wheels and rods, crossing a tall dark stone viaduct at blue hour. The front of the engine faces left in three-quarter view with a short warm headlamp glow. Show slate-blue smoke and cyan rim light on the metal and stone, with very limited amber highlights. The locomotive and viaduct span the right half and lower 80% of the cover, approximately 51–100% x and 21–100% y. Keep the important locomotive details comfortably inside those boundaries and the badge area at upper right clear. A single graceful luminous cyan trajectory sweeps left to right close to the bottom edge like a reflection along the railway; optionally add a much quieter short upper sweep far from the masthead. The light motif contains no graph, values, grid, arrows implying a chart, or abstract network nodes.
+
+Keep the left half deep midnight navy #03152B with low detail and enough empty space for the title and cyan icon row. Leave the entire top-left 46% x 13% zone dark and empty for the original brand header layer. Leave the top-right badge area dark. Build a continuous editorial landscape with a soft transition between the art and negative space, rich dark tonal depth, and a high-end cinematic historical illustration finish. Preserve a dominant immediately recognizable subject at thumbnail size.
+
+Render only the artwork and background. The original brand masthead, exact type, issue badge and icons will be layered separately. No letters, words, numbers, logos, placeholder frames, gold badge, typography, UI, or watermark.
+
+Cover input for local composition
+ISSUE: L001
+CATEGORY: LITERATURE REVIEW
+TITLE: Railway Mania
+HIGHLIGHT: Mania
+SUBTITLE: Britain’s railway boom, 1844–1848
+DESCRIPTION:
+ICON 1: coins | Railway investment
+ICON 2: rail tracks | Network expansion
+ICON 3: circular arrows | Boom and bust
+RIGHT VISUAL: period steam locomotive crossing a stone viaduct
+RIGHT VISUAL SIZE: FULL_RIGHT
+CURVE: a cyan sweep along the viaduct
