@@ -1,5 +1,11 @@
 # Protected standards changelog
 
+## 2026-12-29
+
+- Visual identity v1.8 gives programming covers the palette and lighting of
+  the published P001 cover. The cover prompt guides the artwork and the
+  compositor applies the brighter typography and accents.
+
 ## 2026-12-20
 
 - Editorial policy v1.2 adds standalone article images identified by a figure

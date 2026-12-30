@@ -191,7 +191,8 @@ def optimize_jpeg(image: Image.Image, identity: dict) -> bytes:
         unit = max(min_unit, int(unit * identity["resize_factor"]))
 
 
-def _draw_callouts(draw, items, *, left, right, y, bottom, family, fallback, colors, accent, rule_color, size):
+def _draw_callouts(draw, items, *, left, right, y, bottom, family, fallback, colors,
+                   accent, icon_color, rule_color, size):
     if len(items) != 3:
         raise EditorialError("The cover requires three callouts")
     column_width = (right - left) // 3
@@ -212,14 +213,14 @@ def _draw_callouts(draw, items, *, left, right, y, bottom, family, fallback, col
 
         if index == 0:
             for inset in (0, 10, 20):
-                draw.ellipse(box(inset, inset, 48 - inset, 48 - inset), outline=accent, width=stroke)
+                draw.ellipse(box(inset, inset, 48 - inset, 48 - inset), outline=icon_color, width=stroke)
         elif index == 1:
-            draw.rounded_rectangle(box(3, 0, 42, 48), radius=7, outline=accent, width=stroke)
+            draw.rounded_rectangle(box(3, 0, 42, 48), radius=7, outline=icon_color, width=stroke)
             for offset in (13, 24, 35):
-                draw.line(box(12, offset, 33, offset), fill=accent, width=stroke)
+                draw.line(box(12, offset, 33, offset), fill=icon_color, width=stroke)
         else:
-            draw.ellipse(box(0, 0, 36, 36), outline=accent, width=stroke)
-            draw.line(box(31, 31, 48, 48), fill=accent, width=stroke)
+            draw.ellipse(box(0, 0, 36, 36), outline=icon_color, width=stroke)
+            draw.line(box(31, 31, 48, 48), fill=icon_color, width=stroke)
         face, lines = _fit(callout, family, fallback, 34, 30, caption_width, 2, bold=True)
         for row, line in enumerate(lines):
             position = (x, caption_y + row * 42)
@@ -241,6 +242,12 @@ def compose_cover(
     theme = read_yaml(repository / "standards" / identity["theme"])
     colors = theme["colors"]
     accent = identity["cover_accent"]
+    icon_color = accent
+    programming_style = identity.get("programming_cover") if publication["type"] == "programming" else None
+    if programming_style:
+        colors = {**colors, "background": programming_style["background"], "muted": programming_style["secondary_text"]}
+        accent = programming_style["yellow"]
+        icon_color = programming_style["cyan"]
     family = theme["fonts"]["primary"]
     fallback = theme["fonts"]["fallback"]
     template = fromstring((repository / "templates" / "cover_template.svg").read_bytes(),
@@ -333,9 +340,16 @@ def compose_cover(
             y += step
         return y
 
-    wordmark = " ".join(identity["wordmark"])
     descriptor = " ".join(identity["descriptor"])
-    label(wordmark, (left, top), 31, colors["text"], bold=True)
+    if programming_style:
+        wordmark_start, _, wordmark_end = programming_style["wordmark"].rpartition(" ")
+        wordmark_face = font(family, fallback, 43, bold=True)
+        draw.text((left, top), wordmark_start, font=wordmark_face, fill=colors["text"], anchor="lt")
+        wordmark_end_x = left + wordmark_face.getlength(wordmark_start + " ")
+        draw.text((wordmark_end_x, top), wordmark_end, font=wordmark_face, fill=accent, anchor="lt")
+    else:
+        wordmark = " ".join(identity["wordmark"])
+        label(wordmark, (left, top), 31, colors["text"], bold=True)
     descriptor_face = font(family, fallback, 22)
     descriptor_position = (left, top + 55)
     draw.text(descriptor_position, descriptor, font=descriptor_face, fill=colors["muted"], anchor="lt")
@@ -344,6 +358,8 @@ def compose_cover(
     )
     descriptor_rule = by_id.get("descriptor-rule")
     rule_color = descriptor_rule.attrib["stroke"] if descriptor_rule is not None else colors["muted"]
+    if programming_style:
+        rule_color = icon_color
     rule_y = (descriptor_top + descriptor_bottom) // 2
     draw.line((descriptor_right + 26, rule_y, left + text_width, rule_y), fill=rule_color, width=3)
     badge_id = publication["id"]
@@ -359,7 +375,10 @@ def compose_cover(
     label(badge_kind, (badge_left + id_width + 24, top + 19), 24, colors["text"])
 
     title_face, title_lines = _fit(copy["title"], family, fallback, 105, 61, text_width, 2, bold=True)
-    y = block(title_lines, title_face, top + 155, colors["text"], round(title_face.size * 1.13))
+    y = top + 155
+    for index, line in enumerate(title_lines):
+        title_color = accent if programming_style and index == 1 else colors["text"]
+        y = block([line], title_face, y, title_color, round(title_face.size * 1.13))
     face, lines = _fit(copy["subtitle"], family, fallback, 55, 37, text_width, 2)
     y = block(lines, face, y + 22, colors["muted"], round(face.size * 1.24))
     lead = identity["description_lines"]
@@ -371,5 +390,6 @@ def compose_cover(
     description_bottom = draw.textbbox((left, y - line_height), lines[-1], font=face, anchor="lt")[3]
     _draw_callouts(draw, copy["callouts"], left=left, right=left + text_width,
                    y=description_bottom + 48, bottom=height - top - 32, family=family, fallback=fallback,
-                   colors=colors, accent=accent, rule_color=rule_color, size=ceil(height * identity["icon_min_height_ratio"]))
+                   colors=colors, accent=accent, icon_color=icon_color, rule_color=rule_color,
+                   size=ceil(height * identity["icon_min_height_ratio"]))
     return optimize_jpeg(canvas, identity)

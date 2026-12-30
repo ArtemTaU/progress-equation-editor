@@ -1,0 +1,267 @@
+--- a/.agents/skills/article-architect/SKILL.md
++++ b/.agents/skills/article-architect/SKILL.md
+@@ -18,6 +18,9 @@
+    the Cover concept, describe the foreground subject and propose a
+    topic-specific background for approval. Use the author's background
+    brief when provided. A setting, texture, or plain backdrop is valid.
++   For a programming cover, use the P001 direction in the
++   [shared prompt](../../../templates/cover_prompt.md). Specify the focal
++   detail and any exact technical labels and connections in the Cover concept.
+ 3. Write `chart_specs.json` in publication order using only approved local data.
+    Use an empty array when the plan proposes no charts. List standalone images
+    in an optional fenced `images` JSON array within the plan. Give each image
+--- a/.agents/skills/cover-designer/SKILL.md
++++ b/.agents/skills/cover-designer/SKILL.md
+@@ -8,25 +8,30 @@
+ Read [visual identity](../../../standards/visual_identity.yaml), the
+ [cover template](../../../templates/cover_template.svg) and the approved
+ Railway Mania composition in `assets/references/`. Other editions require
+-their own author-approved composition in the plan.
++their own author-approved composition in the plan. Use the published P001
++direction from the shared prompt for programming covers.
+ 
+ 1. Check the approved plan, exact cover copy and artwork provenance. L001 uses
+    the accepted composition, L001 and Literature Review. Use the
+    [shared prompt](../../../templates/cover_prompt.md) for all cover types.
+ 2. Obtain authorized local artwork. If generating, use the background brief
+    from the approved Cover concept in the artwork prompt. Request text-free
+-   artwork and omit logos, invented numbers, and graph overlays.
++   artwork and omit logos, invented numbers, and graph overlays. For
++   programming covers, add any approved technical labels programmatically
++   to the artwork and keep cyan lighting and the yellow focal detail in the
++   brief. Apply the same direction to programmatically drawn artwork.
+    Save the actual prompt and tool in the package when generation was used.
+    Otherwise retain rights, origin and attribution in the manifest as
+    appropriate.
+ 3. Keep the original in `work/` or system temp. Run
+    `compose-cover <edition> --artwork <local-file>`. For layered artwork,
+    supply the approved setting with `--scene-artwork`. Place it behind the
+-   subject and use copper for the article ID badge and three icons. Record
+-   alt text. Inspect safe areas, wrap,
+-   contrast, badge, cropping and mobile legibility. Check the header rule,
+-   the clear space on each side of both callout separators and around the
+-   copper rule and icon row. Confirm one final cover and the byte limit.
++   subject. The compositor applies the programming palette to the final
++   typography, badge and icons. Record alt text. At 360 px without zoom,
++   inspect title, technical labels, callouts, cropping and contrast. Check
++   the header rule, the clear space on each side of both callout separators
++   and around the short rule and icon row. Confirm one final cover and the
++   byte limit.
+ 4. If artwork or rights are unavailable, record the blocker and request the
+    missing original or permission. Keep the draft open.
+ 
+--- a/src/progress_equation_editor/covers/compose.py
++++ b/src/progress_equation_editor/covers/compose.py
+@@ -191,7 +191,8 @@
+         unit = max(min_unit, int(unit * identity["resize_factor"]))
+ 
+ 
+-def _draw_callouts(draw, items, *, left, right, y, bottom, family, fallback, colors, accent, rule_color, size):
++def _draw_callouts(draw, items, *, left, right, y, bottom, family, fallback, colors,
++                   accent, icon_color, rule_color, size):
+     if len(items) != 3:
+         raise EditorialError("The cover requires three callouts")
+     column_width = (right - left) // 3
+@@ -212,14 +213,14 @@
+ 
+         if index == 0:
+             for inset in (0, 10, 20):
+-                draw.ellipse(box(inset, inset, 48 - inset, 48 - inset), outline=accent, width=stroke)
++                draw.ellipse(box(inset, inset, 48 - inset, 48 - inset), outline=icon_color, width=stroke)
+         elif index == 1:
+-            draw.rounded_rectangle(box(3, 0, 42, 48), radius=7, outline=accent, width=stroke)
++            draw.rounded_rectangle(box(3, 0, 42, 48), radius=7, outline=icon_color, width=stroke)
+             for offset in (13, 24, 35):
+-                draw.line(box(12, offset, 33, offset), fill=accent, width=stroke)
++                draw.line(box(12, offset, 33, offset), fill=icon_color, width=stroke)
+         else:
+-            draw.ellipse(box(0, 0, 36, 36), outline=accent, width=stroke)
+-            draw.line(box(31, 31, 48, 48), fill=accent, width=stroke)
++            draw.ellipse(box(0, 0, 36, 36), outline=icon_color, width=stroke)
++            draw.line(box(31, 31, 48, 48), fill=icon_color, width=stroke)
+         face, lines = _fit(callout, family, fallback, 34, 30, caption_width, 2, bold=True)
+         for row, line in enumerate(lines):
+             position = (x, caption_y + row * 42)
+@@ -241,6 +242,12 @@
+     theme = read_yaml(repository / "standards" / identity["theme"])
+     colors = theme["colors"]
+     accent = identity["cover_accent"]
++    icon_color = accent
++    programming_style = identity.get("programming_cover") if publication["type"] == "programming" else None
++    if programming_style:
++        colors = {**colors, "background": programming_style["background"], "muted": programming_style["secondary_text"]}
++        accent = programming_style["yellow"]
++        icon_color = programming_style["cyan"]
+     family = theme["fonts"]["primary"]
+     fallback = theme["fonts"]["fallback"]
+     template = fromstring((repository / "templates" / "cover_template.svg").read_bytes(),
+@@ -333,9 +340,16 @@
+             y += step
+         return y
+ 
+-    wordmark = " ".join(identity["wordmark"])
+     descriptor = " ".join(identity["descriptor"])
+-    label(wordmark, (left, top), 31, colors["text"], bold=True)
++    if programming_style:
++        wordmark_start, _, wordmark_end = programming_style["wordmark"].rpartition(" ")
++        wordmark_face = font(family, fallback, 43, bold=True)
++        draw.text((left, top), wordmark_start, font=wordmark_face, fill=colors["text"], anchor="lt")
++        wordmark_end_x = left + wordmark_face.getlength(wordmark_start + " ")
++        draw.text((wordmark_end_x, top), wordmark_end, font=wordmark_face, fill=accent, anchor="lt")
++    else:
++        wordmark = " ".join(identity["wordmark"])
++        label(wordmark, (left, top), 31, colors["text"], bold=True)
+     descriptor_face = font(family, fallback, 22)
+     descriptor_position = (left, top + 55)
+     draw.text(descriptor_position, descriptor, font=descriptor_face, fill=colors["muted"], anchor="lt")
+@@ -344,6 +358,8 @@
+     )
+     descriptor_rule = by_id.get("descriptor-rule")
+     rule_color = descriptor_rule.attrib["stroke"] if descriptor_rule is not None else colors["muted"]
++    if programming_style:
++        rule_color = icon_color
+     rule_y = (descriptor_top + descriptor_bottom) // 2
+     draw.line((descriptor_right + 26, rule_y, left + text_width, rule_y), fill=rule_color, width=3)
+     badge_id = publication["id"]
+@@ -359,7 +375,10 @@
+     label(badge_kind, (badge_left + id_width + 24, top + 19), 24, colors["text"])
+ 
+     title_face, title_lines = _fit(copy["title"], family, fallback, 105, 61, text_width, 2, bold=True)
+-    y = block(title_lines, title_face, top + 155, colors["text"], round(title_face.size * 1.13))
++    y = top + 155
++    for index, line in enumerate(title_lines):
++        title_color = accent if programming_style and index == 1 else colors["text"]
++        y = block([line], title_face, y, title_color, round(title_face.size * 1.13))
+     face, lines = _fit(copy["subtitle"], family, fallback, 55, 37, text_width, 2)
+     y = block(lines, face, y + 22, colors["muted"], round(face.size * 1.24))
+     lead = identity["description_lines"]
+@@ -371,5 +390,6 @@
+     description_bottom = draw.textbbox((left, y - line_height), lines[-1], font=face, anchor="lt")[3]
+     _draw_callouts(draw, copy["callouts"], left=left, right=left + text_width,
+                    y=description_bottom + 48, bottom=height - top - 32, family=family, fallback=fallback,
+-                   colors=colors, accent=accent, rule_color=rule_color, size=ceil(height * identity["icon_min_height_ratio"]))
++                   colors=colors, accent=accent, icon_color=icon_color, rule_color=rule_color,
++                   size=ceil(height * identity["icon_min_height_ratio"]))
+     return optimize_jpeg(canvas, identity)
+--- a/standards/CHANGELOG.md
++++ b/standards/CHANGELOG.md
+@@ -1,4 +1,10 @@
+ # Protected standards changelog
++
++## 2026-12-29
++
++- Visual identity v1.8 gives programming covers the palette and lighting of
++  the published P001 cover. The cover prompt guides the artwork and the
++  compositor applies the brighter typography and accents.
+ 
+ ## 2026-12-20
+ 
+--- a/standards/visual_identity.yaml
++++ b/standards/visual_identity.yaml
+@@ -1,9 +1,15 @@
+-version: "1.7"
++version: "1.8"
+ theme: chart_theme.yaml
+ artboard: {width: 1920, height: 1080, min_width: 1280, min_height: 720}
+ safe_margin: 0.045
+ text_zone_width: 0.55
+ cover_accent: "#C8855B"
++programming_cover:
++  background: "#071C32"
++  secondary_text: "#CCDDEC"
++  cyan: "#37D9FF"
++  yellow: "#FFD630"
++  wordmark: The Progress Equation
+ description_lines: {min: 3, max: 4}
+ icon_min_height_ratio: 0.08
+ wordmark: THE PROGRESS EQUATION
+@@ -25,3 +31,4 @@
+   header_rule: "Continue the RESEARCH AND ANALYTICS line with a thin muted horizontal rule that ends at the right edge of the text column."
+   callouts: "Place three short approved points under the description. Use a copper icon at least 8% of the artboard height above each point. Use two thin muted vertical rules between the three blocks. Reserve 36 pixels on each side of the center of each vertical rule on the 1920 × 1080 artboard. Leave clear space above and below the copper rule that separates the description from the icon row. Leave a gap below each icon and a clear margin below the entire row."
+   history: "The composition reference contains a retired ID, a decorative curve and unverified copy."
++  programming_style: "Use the published P001 cover as described in the shared prompt. Keep a deep blue base and use cyan for technical details, icons and thin rules. Use yellow for the article ID, the second title line when present and one focal detail in the artwork. Use the approved topic-specific scene."
+--- a/templates/cover_prompt.md
++++ b/templates/cover_prompt.md
+@@ -1,6 +1,6 @@
+ # The Progress Equation Cover Template
+ 
+-Use [Railway Mania](../assets/references/railway_mania_cover_reference.jpg) as the visual reference for every publication type. Carry over the composition, contrast, and lighting. Take the article ID, type, and copy from the current publication plan. The template applies to covers and promotional artwork. The article body and research figures follow their own standards.
++Use [Railway Mania](../assets/references/railway_mania_cover_reference.jpg) for the shared composition. For programming covers, use the published P001 direction below for color, lighting, and typography. Take the article ID, type, and copy from the current publication plan. The template applies to covers and promotional artwork. The article body and research figures follow their own standards.
+ 
+ ## Composition
+ 
+@@ -13,7 +13,7 @@
+ | Right side | Feature a large foreground subject. Use technical or documentary photography with plausible lighting and textures. A programming article can feature a readable diagram of real project folders or components. |
+ | Behind the subject | Use the background approved in the article plan. The architect proposes a setting, texture, or plain backdrop tailored to the topic. Use the author's background brief when provided. |
+ 
+-Use deep navy `#101A29` as the base. Copper ties together the ID badge, icons, and short rule. Keep structural rules muted and the left column dark for high-contrast type.
++Use deep navy `#101A29` as the base for the Railway Mania treatment. Copper ties together the ID badge, icons, and short rule. Keep structural rules muted and the left column dark for high-contrast type.
+ 
+ ## Spacing and Export
+ 
+@@ -21,7 +21,7 @@
+ 
+ Export an sRGB JPEG in 16:9 at a target size of 1920 × 1080, a minimum of 1280 × 720, and no more than 1,000,000 bytes. Check that the title and callouts are readable on a phone without zooming. See the [visual standard](../standards/visual_identity.yaml) and [SVG layout](cover_template.svg).
+ 
+-## Reusable Prompt
++## Railway Mania Prompt
+ 
+ Fill in the approved publication plan details, attach the Railway Mania reference, and give the prompt to the cover designer.
+ 
+@@ -72,3 +72,56 @@
+ sRGB JPEG in 16:9 at 1920 × 1080 where possible, at least 1280 × 720, no
+ larger than 1,000,000 bytes.
+ ```
++
++## Programming Cover Prompt
++
++The published P001 LinkedIn cover is the style reference. If the author
++supplies it, use the banner area in the screenshot as a visual reference.
++The brief below also works without the image. Keep the approved subject
++and background specific to the article. Set any exact labels and connections
++from the approved plan in the artwork programmatically after generation.
++
++```text
++Create the artwork for a 16:9 The Progress Equation programming cover.
++The layout has a dark left column for the approved title and three
++callouts, a small masthead and badge at the top, and a technical subject
++on the right. Use the approved plan to fill in this brief.
++
++Foreground subject: {{FOREGROUND_SUBJECT}}
++Background setting, texture, or plain backdrop: {{BACKGROUND_BRIEF}}
++One detail to emphasize with warm yellow light: {{FOCAL_DETAIL}}
++
++Build a layered scene on a deep midnight blue base (#071C32). Keep the
++left 55% dark and low-detail and leave the top row clear for branding.
++Place the focal subject in the right 40% of the final composition. Keep
++the main shapes large, with visible depth and legible silhouettes. Use
++electric cyan (#37D9FF) on select edges and arrows, soft blue falloff
++behind the subject, and warm yellow (#FFD630) on the single focal detail.
++If the subject is a workflow, use a small stack of dark-blue panels in the
++actual reading order. Give the panels thin cyan outlines, clear spacing,
++and soft shadows. Reserve yellow for the one step selected in the plan.
++
++Let the approved background recede behind the artwork. Use soft light
++and a smooth fade into the dark base. Keep decorative light local to the
++subject or low along the edge where it will leave the copy readable.
++Omit full-width graph lines, extra readouts, and invented nodes or arrows.
++Keep essential subject details away from the edges.
++
++Return the artwork only, without letters, numbers, logos, or a mockup.
++Leave room for any exact technical labels within the subject so they can
++be added programmatically.
++```
++
++Compose the final JPEG with `compose-cover`. The masthead ends in yellow,
++the title opens in white, and its second line is yellow when present.
++The ID badge and short rule are yellow. Technical details, callout icons,
++and thin rules carry cyan. The subtitle and lead are light blue-white.
++Check the full cover at 360 px wide without zoom, especially the title,
++callouts and any technical labels. Simplify the subject if details merge
++at that size.
++
++For P001, the subject is a stack of document cards with the exact labels
++`findings.json`, `article.md`, `quality_report.json`, and `linkedin_post.md`.
++The quality report card is the focal detail. Layered manuscript proofs
++and a narrow pencil sit behind the cards. Apply the same color hierarchy
++to the subject selected for each new programming cover.

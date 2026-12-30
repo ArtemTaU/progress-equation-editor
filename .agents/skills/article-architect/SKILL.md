@@ -18,6 +18,9 @@ Use only the validated package and its linked evidence.
    the Cover concept, describe the foreground subject and propose a
    topic-specific background for approval. Use the author's background
    brief when provided. A setting, texture, or plain backdrop is valid.
+   For a programming cover, use the P001 direction in the
+   [shared prompt](../../../templates/cover_prompt.md). Specify the focal
+   detail and any exact technical labels and connections in the Cover concept.
 3. Write `chart_specs.json` in publication order using only approved local data.
    Use an empty array when the plan proposes no charts. List standalone images
    in an optional fenced `images` JSON array within the plan. Give each image
