@@ -327,6 +327,7 @@ class Publication:
 
     def compose_cover(
         self, artwork: Path, *, background_chart: Path | None = None, scene_artwork: Path | None = None,
+        brand_header: Path | None = None,
     ):
         _, specs, copy, illustrations = self._approved_plan()
         if (self.folder / "cover.png").exists():
@@ -334,7 +335,8 @@ class Publication:
         try:
             metadata = cover_asset_metadata(copy, specs)
             content = compose_cover(self.root, self.manifest, copy, artwork,
-                                    background_chart=background_chart, scene_artwork=scene_artwork)
+                                    background_chart=background_chart, scene_artwork=scene_artwork,
+                                    brand_header=brand_header)
             info = inspect_bytes(content, "cover.jpg")
             _, _, current_copy, _ = self._approved_plan()
             if current_copy != copy:

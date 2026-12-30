@@ -1,8 +1,14 @@
-version: "1.8"
+version: "1.9"
 theme: chart_theme.yaml
 artboard: {width: 1920, height: 1080, min_width: 1280, min_height: 720}
 safe_margin: 0.045
 text_zone_width: 0.55
+reference_cover:
+  reference: assets/references/newsletter_cover_reference.jpg
+  background: "#03152B"
+  min_width: 1536
+  min_height: 864
+  max_bytes_exclusive: 1000000
 cover_accent: "#C8855B"
 programming_cover:
   background: "#071C32"
@@ -20,7 +26,8 @@ max_image_bytes: 1000000
 jpeg_qualities: [95, 90, 85, 80, 75, 70, 65, 60]
 resize_factor: 0.9
 cover:
-  scope: "These rules apply to covers and promotional artwork."
+  scope: "Use the author's approved-reference prompt for new cover concepts of all types. The layout, scene, artwork, text and callout fields below document the legacy compositor."
+  reference_style: "Lock the original top-left brand header as a separate layer. Use exact approved copy, flexible icons and trajectories and a single dominant subject on the right. Follow the shared prompt for optional fields, right visual size and the output check."
   layout: "Use the Railway Mania cover as the visual reference for scale, depth, and contrast. The large foreground subject and its setting form one continuous scene. Place the project wordmark at top left and the current article ID and type at top right. Use copper for the article ID badge and a neutral color for the type."
   scene: "Propose a background in the Cover concept of each article plan. Use the author's brief when provided. The approved background can be a setting, texture, or plain backdrop. Use that description in the artwork prompt. Place any separate scene behind the subject and let it fade into the text column. Record its origin with the cover artwork."
   artwork: "Show the subject of the article on the right in a restrained technical-photography style and the project palette. A programming cover can instead use a readable, programmatic diagram of the real project structure."

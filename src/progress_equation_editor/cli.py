@@ -41,6 +41,7 @@ def parser() -> argparse.ArgumentParser:
     cover.add_argument("--artwork", required=True, type=Path)
     cover.add_argument("--background-chart", type=Path)
     cover.add_argument("--scene-artwork", type=Path)
+    cover.add_argument("--brand-header", type=Path)
     images = commands.add_parser("validate-images")
     images.add_argument("--base")
     images.add_argument("--head", default="HEAD")
@@ -75,6 +76,7 @@ def main(argv: list[str] | None = None) -> int:
                             args.artwork.absolute(),
                             background_chart=(args.background_chart.absolute() if args.background_chart else None),
                             scene_artwork=(args.scene_artwork.absolute() if args.scene_artwork else None),
+                            brand_header=(args.brand_header.absolute() if args.brand_header else None),
                         ),
                         "export-html": publication.export_html,
                         "record-review": publication.record_review,

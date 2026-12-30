@@ -1,5 +1,12 @@
 # Protected standards changelog
 
+## 2026-12-30
+
+- Visual identity v1.9 adopts the author’s approved-reference cover prompt for
+  all publication types and records the supplied newsletter cover as the
+  default visual reference. The reference compositor places the original brand
+  header as a locked layer and enforces the final JPEG dimensions and size.
+
 ## 2026-12-29
 
 - Visual identity v1.8 gives programming covers the palette and lighting of

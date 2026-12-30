@@ -25,19 +25,25 @@ def approved_cover_copy(plan: str, publication_id: str) -> dict:
     if len(blocks) != 1:
         raise EditorialError("The plan must contain exactly one fenced cover block")
     copy = parse_json(blocks[0])
-    optional_fields = {"attribution", "background_chart", "scene_artwork"}
+    optional_fields = {"attribution", "background_chart", "scene_artwork", "brand_header"}
     if not isinstance(copy, dict) or not REQUIRED_COPY <= copy.keys() <= REQUIRED_COPY | optional_fields:
         raise EditorialError("Cover block fields are incomplete or unknown")
+    reference = copy["layout"] == "reference"
     fields = REQUIRED_COPY - {"callouts"}
+    if reference:
+        fields -= {"subtitle", "description"}
+        if any(not isinstance(copy[field], str) for field in ("subtitle", "description")):
+            raise EditorialError("Optional cover subtitle and description must be strings")
     if "attribution" in copy:
         fields = fields | {"attribution"}
     if any(not isinstance(copy[field], str) or not copy[field].strip() for field in fields):
         raise EditorialError("Cover copy must use nonempty text")
+    allowed_counts = {2, 3} if reference else {3}
     if (
-        not isinstance(copy["callouts"], list) or len(copy["callouts"]) != 3
+        not isinstance(copy["callouts"], list) or len(copy["callouts"]) not in allowed_counts
         or any(not isinstance(line, str) or not line.strip() for line in copy["callouts"])
     ):
-        raise EditorialError("The approved cover requires three short callouts")
+        raise EditorialError("The approved cover requires two or three short callouts for reference covers and three for legacy covers")
     if copy["origin"] not in {"programmatic", "ai_generated", "licensed", "author_provided"}:
         raise EditorialError("Invalid cover origin")
     if copy["origin"] in {"ai_generated", "licensed"} and "attribution" not in copy:
@@ -61,6 +67,22 @@ def approved_cover_copy(plan: str, publication_id: str) -> dict:
                 web_url(chart["source_url"])
             except ValueError as exc:
                 raise EditorialError("External cover charts need a valid HTTP(S) source URL") from exc
+    header = copy.get("brand_header")
+    if reference:
+        if (
+            not isinstance(header, dict) or header.keys() != {"credit", "sha256", "x", "y", "width"}
+            or not isinstance(header["credit"], str) or not header["credit"].strip()
+            or not isinstance(header["sha256"], str) or not re.fullmatch(r"[a-f0-9]{64}", header["sha256"])
+            or any(type(header[key]) not in (int, float) for key in ("x", "y", "width"))
+            or not (0 <= header["x"] < 0.55 and 0 <= header["y"] < 0.2
+                    and 0 < header["width"] <= 0.55 - header["x"])
+        ):
+            raise EditorialError("A reference cover requires a credited brand header with SHA-256 and normalized coordinates")
+        if "background_chart" in copy or "scene_artwork" in copy:
+            raise EditorialError("Include the approved scene and any exact chart in the reference artwork")
+        return copy
+    if "brand_header" in copy:
+        raise EditorialError("A locked brand header requires the reference layout")
     if publication_id == "L001" and copy["layout"] != "railway_mania":
         raise EditorialError("L001 requires its approved Railway Mania composition")
     if publication_id != "L001" and copy["layout"] != "title_left":
@@ -73,6 +95,8 @@ def cover_asset_metadata(copy: dict, specs: list[dict]) -> dict:
     credits = [metadata.get("attribution")]
     if "scene_artwork" in copy:
         credits.append(f"Scene artwork: {copy['scene_artwork']['credit']}")
+    if "brand_header" in copy:
+        credits.append(f"Brand header: {copy['brand_header']['credit']}")
     chart = copy.get("background_chart")
     if chart is not None:
         if "figure_id" in chart:
@@ -164,7 +188,7 @@ def _srgb_profile() -> bytes:
     return ImageCms.ImageCmsProfile(ImageCms.createProfile("sRGB")).tobytes()
 
 
-def optimize_jpeg(image: Image.Image, identity: dict) -> bytes:
+def optimize_jpeg(image: Image.Image, identity: dict, *, max_bytes: int = MAX_IMAGE_BYTES) -> bytes:
     """Use the first allowed quality/size combination and retain the original."""
     width, height = image.size
     artboard = identity["artboard"]
@@ -183,7 +207,7 @@ def optimize_jpeg(image: Image.Image, identity: dict) -> bytes:
             buffer = BytesIO()
             working.save(buffer, "JPEG", quality=quality, optimize=True, progressive=True, icc_profile=_srgb_profile())
             data = buffer.getvalue()
-            if len(data) <= MAX_IMAGE_BYTES:
+            if len(data) <= max_bytes:
                 inspect_bytes(data, "cover.jpg")
                 return data
         if unit == min_unit:
@@ -234,11 +258,46 @@ def _draw_callouts(draw, items, *, left, right, y, bottom, family, fallback, col
         draw.line((x, icon_y + 6, x, content_bottom), fill=rule_color, width=3)
 
 
+def _compose_reference_cover(artwork: Path, header_path: Path | None, copy: dict, identity: dict) -> bytes:
+    header_spec = copy["brand_header"]
+    if header_path is None or not header_path.is_file() or file_sha256(header_path) != header_spec["sha256"]:
+        raise EditorialError("Supply the original brand header approved in the cover plan")
+    header = _load_artwork(header_path).convert("RGBA")
+    if header.getbbox() is None:
+        raise EditorialError("The original brand header is empty")
+
+    source = _load_artwork(artwork)
+    canvas_width = identity["artboard"]["width"]
+    canvas_height = identity["artboard"]["height"]
+    profile = identity["reference_cover"]
+    if source.width * 9 != source.height * 16 or source.width < profile["min_width"]:
+        raise EditorialError("Reference artwork must be 16:9 at 1536 × 864 or higher")
+    background = Image.new("RGBA", (canvas_width, canvas_height), profile["background"])
+    background.alpha_composite(source.convert("RGBA").resize(background.size, Image.Resampling.LANCZOS))
+    x = round(canvas_width * header_spec["x"])
+    y = round(canvas_height * header_spec["y"])
+    width = max(1, round(canvas_width * header_spec["width"]))
+    height = max(1, round(width * header.height / header.width))
+    if y + height > round(canvas_height * 0.20):
+        raise EditorialError("The approved brand header must fit within the top-left brand area")
+    background.alpha_composite(header.resize((width, height), Image.Resampling.LANCZOS), (x, y))
+    output_identity = {**identity, "artboard": {**identity["artboard"], "min_width": profile["min_width"],
+                                               "min_height": profile["min_height"]}}
+    return optimize_jpeg(background, output_identity, max_bytes=profile["max_bytes_exclusive"] - 1)
+
+
 def compose_cover(
     repository: Path, publication: dict, copy: dict, artwork: Path, *,
     background_chart: Path | None = None, scene_artwork: Path | None = None,
+    brand_header: Path | None = None,
 ) -> bytes:
     identity = read_yaml(repository / "standards" / "visual_identity.yaml")
+    if copy["layout"] == "reference":
+        if background_chart is not None or scene_artwork is not None:
+            raise EditorialError("Include the approved scene and any exact chart in the reference artwork")
+        return _compose_reference_cover(artwork, brand_header, copy, identity)
+    if brand_header is not None:
+        raise EditorialError("A locked brand header requires the reference layout")
     theme = read_yaml(repository / "standards" / identity["theme"])
     colors = theme["colors"]
     accent = identity["cover_accent"]

@@ -18,9 +18,14 @@ Use only the validated package and its linked evidence.
    the Cover concept, describe the foreground subject and propose a
    topic-specific background for approval. Use the author's background
    brief when provided. A setting, texture, or plain backdrop is valid.
-   For a programming cover, use the P001 direction in the
-   [shared prompt](../../../templates/cover_prompt.md). Specify the focal
-   detail and any exact technical labels and connections in the Cover concept.
+   Fill INPUT in the [author's cover prompt](../../../templates/cover_prompt.md)
+   for each new cover concept. Use the
+   [default newsletter reference](../../../assets/references/newsletter_cover_reference.jpg)
+   or identify an alternate reference for author approval. Identify the
+   original brand header. Specify the exact highlight phrase, icon symbols
+   and captions, optional category, right visual size and any curve brief.
+   For a chart or diagram, identify the approved data or the exact labels
+   and connections.
 3. Write `chart_specs.json` in publication order using only approved local data.
    Use an empty array when the plan proposes no charts. List standalone images
    in an optional fenced `images` JSON array within the plan. Give each image
@@ -28,9 +33,12 @@ Use only the validated package and its linked evidence.
    images. Describe a cover with
    one fenced `cover` JSON block containing `layout`, `title`, `subtitle`,
    `description`, `callouts`, `alt_text`, `origin` and `attribution` when needed.
-   Use `railway_mania` for L001 and propose an explicit composition for every
-   other publication. The V1 compositor provides a `title_left` scaffold when
-   the author approves that composition for the edition.
+   Use `reference` for new cover concepts. Use empty strings for omitted
+   subtitle and description and include two or three caption strings.
+   Bind the header in `brand_header` with `credit`, `sha256`, and the
+   reference's normalized `x`, `y`, and `width` measured from the
+   canvas top left. The height follows the original aspect ratio. Keep
+   the existing layout for previously approved cover concepts.
 4. Send research gaps to Research in `research_requests.md` with finding ID,
    reason, required information and question. Stop on critical gaps.
 5. Run `validate-plan` and present the plan, input and standards hashes.

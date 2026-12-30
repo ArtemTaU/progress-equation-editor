@@ -67,8 +67,12 @@ Use supplied local artwork or approved generation, then visually inspect the
 composited cover and every chart. Follow the
 [cover layout and reusable prompt](templates/cover_prompt.md) for all
 publication types.
-For a separate background setting, record its `credit` and `sha256` in
-`scene_artwork` in the cover block and supply it with `--scene-artwork`.
+For a `reference` cover, provide a prepared canvas with a clear header
+area and the original header asset. Record its `credit`, `sha256`, and
+normalized `x`, `y`, and `width` in the plan's `brand_header` block.
+Run `compose-cover <edition> --artwork <canvas> --brand-header <original>`.
+For a separate background in a legacy layout, record its `credit` and
+`sha256` in `scene_artwork` and supply it with `--scene-artwork`.
 The Writer supplies Markdown and its claim
 map and source list. The HTML exporter derives the local HTML from Markdown.
 The Reviewer reads the actual source content and records all seven gates for

@@ -137,6 +137,42 @@ def test_t10_local_cover_and_preserved_artwork(repo, artwork):
                    for red, green, blue in rendered.crop((1360, 49, 1833, 105)).get_flattened_data())
 
 
+def test_reference_cover_composites_only_the_approved_brand_header(repo, monkeypatch):
+    draft = open_draft(repo)
+    write_plan(draft)
+    header = repo / "work" / "brand.png"
+    artwork = repo / "work" / "reference-canvas.png"
+    Image.new("RGB", (192, 48), (250, 212, 0)).save(header)
+    Image.new("RGB", (1536, 864), (3, 21, 43)).save(artwork)
+    plan = draft.folder / "article_plan.md"
+    before, _, remainder = plan.read_text().partition("```cover\n")
+    raw_copy, _, after = remainder.partition("```")
+    copy = json.loads(raw_copy)
+    copy.update(layout="reference", subtitle="", description="", callouts=["One", "Two"])
+    copy["brand_header"] = {
+        "credit": "Synthetic approved original", "sha256": file_sha256(header),
+        "x": 0.05, "y": 0.04, "width": 0.10,
+    }
+    plan.write_text(f"{before}```cover\n{json.dumps(copy)}\n```{after}")
+    draft.validate_plan()
+    write_approval(draft, "plan")
+
+    with pytest.raises(EditorialError, match="original brand header"):
+        draft.compose_cover(artwork, brand_header=artwork)
+    with pytest.raises(EditorialError, match="original brand header"):
+        draft.compose_cover(artwork)
+
+    monkeypatch.chdir(repo)
+    assert main(["compose-cover", "L001", "--artwork", str(artwork), "--brand-header", str(header)]) == 0
+    cover = draft.folder / "cover.jpg"
+    assert cover.stat().st_size < 1_000_000
+    with Image.open(cover) as image:
+        assert (image.format, image.size) == ("JPEG", (1920, 1080))
+        assert image.getpixel((150, 65)) == pytest.approx((250, 212, 0), abs=3)
+        assert image.getpixel((400, 65)) == pytest.approx((3, 21, 43), abs=3)
+    assert copy["brand_header"]["sha256"] == file_sha256(header)
+
+
 def test_cover_scene_uses_the_approved_background(repo, artwork):
     draft = open_draft(repo)
     write_plan(draft)

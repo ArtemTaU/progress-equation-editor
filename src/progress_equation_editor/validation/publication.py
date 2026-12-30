@@ -128,6 +128,10 @@ def verify_assets(tree, specs, manifest, cover_copy, planned):
         or info.width * 9 != info.height * 16 or not 1280 <= info.width <= 1920
     ):
         raise EditorialError("Cover must decode at an allowed 16:9 size")
+    if cover_copy["layout"] == "reference" and (
+        info.format != "JPEG" or info.width < 1536 or tree[cover].stat().st_size >= 1_000_000
+    ):
+        raise EditorialError("Reference covers must be JPEG at 1536 × 864 or higher and under 1 MB")
     images[cover] = cover_asset_metadata(cover_copy, specs)
     for spec in specs:
         for extension in ("png", "svg"):
